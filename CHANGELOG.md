@@ -1,3 +1,13 @@
+## [3.2.0](https://github.com/munimtechnologies/munim-metalkit/compare/v3.1.0...v3.2.0) (2026-12-24)
+
+### ✨ Features
+
+* render passes, ray tracing, MetalFX effects, Metal 4, Performance Shaders, scenes, animations and the 2D canvas ([#6](https://github.com/munimtechnologies/munim-metalkit/issues/6)) ([82c474b](https://github.com/munimtechnologies/munim-metalkit/commit/82c474bdfb6d5ee3f7ebe916f6e446b14b1aa131))
+
+### 📚 Documentation
+
+* Munim Technologies star-repo image instead of Expo's ([6e1fa3e](https://github.com/munimtechnologies/munim-metalkit/commit/6e1fa3e23936d3283be2ce969454c57bf3954444))
+
 ## [3.1.0](https://github.com/munimtechnologies/munim-metalkit/compare/v3.0.0...v3.1.0) (2026-11-16)
 
 ### ✨ Features
