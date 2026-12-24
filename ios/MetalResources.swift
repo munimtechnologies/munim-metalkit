@@ -64,6 +64,15 @@ final class ResourceRegistry<Value>: @unchecked Sendable {
     return id
   }
 
+  /// Stores a value under an id chosen by the caller (side tables keyed by another registry's id).
+  func set(_ value: Value, id: String, owner: ObjectIdentifier) {
+    lock.withLock { items[id] = Entry(value: value, owner: owner) }
+  }
+
+  func find(_ id: String) -> Value? {
+    return lock.withLock { items[id]?.value }
+  }
+
   func get(_ id: String) throws -> Value {
     guard let value = lock.withLock({ items[id]?.value }) else {
       throw MetalKitError.notFound(kind: kind, id: id)
@@ -74,6 +83,10 @@ final class ResourceRegistry<Value>: @unchecked Sendable {
   @discardableResult
   func remove(_ id: String) -> Bool {
     return lock.withLock { items.removeValue(forKey: id) != nil }
+  }
+
+  var values: [Value] {
+    return lock.withLock { items.values.map(\.value) }
   }
 
   func count(owner: ObjectIdentifier) -> Int {
@@ -90,10 +103,16 @@ final class ResourceRegistry<Value>: @unchecked Sendable {
 /// error, not a recoverable one).
 struct RenderPipelineEntry {
   let state: MTLRenderPipelineState
-  let colorPixelFormat: MTLPixelFormat
+  /// One entry per color attachment (`.invalid` for a gap).
+  let colorPixelFormats: [MTLPixelFormat]
   let depthPixelFormat: MTLPixelFormat
   let stencilPixelFormat: MTLPixelFormat
   let sampleCount: Int
+  /// Built from object/mesh functions: drawn with `meshThreadgroups`, not with vertices.
+  let isMesh: Bool
+  let supportsIndirectCommandBuffers: Bool
+
+  var colorPixelFormat: MTLPixelFormat { colorPixelFormats.first ?? .invalid }
 }
 
 /// Process-wide resource registries shared by the module and the views.
@@ -106,12 +125,49 @@ final class MetalStore: @unchecked Sendable {
   let computePipelines = ResourceRegistry<MTLComputePipelineState>(kind: "compute pipeline")
   let renderPipelines = ResourceRegistry<RenderPipelineEntry>(kind: "render pipeline")
 
+  let samplers = ResourceRegistry<MTLSamplerState>(kind: "sampler")
+  let depthStencilStates = ResourceRegistry<MTLDepthStencilState>(kind: "depth-stencil state")
+  let heaps = ResourceRegistry<MTLHeap>(kind: "heap")
+  let events = ResourceRegistry<MTLSharedEvent>(kind: "shared event")
+  let archives = ResourceRegistry<MTLBinaryArchive>(kind: "binary archive")
+  let accelerationStructures = ResourceRegistry<AccelerationStructureEntry>(kind: "acceleration structure")
+  let indirectCommandBuffers = ResourceRegistry<IndirectCommandBufferEntry>(kind: "indirect command buffer")
+  /// Resources an argument buffer points to, keyed by the buffer's id.
+  let argumentBuffers = ResourceRegistry<ArgumentBufferEntry>(kind: "argument buffer")
+  let effects = ResourceRegistry<MetalFXEffect>(kind: "MetalFX effect")
+  /// `MTLTensor` values. Untyped because the type only exists in the iOS 26 SDK.
+  let tensors = ResourceRegistry<AnyObject>(kind: "tensor")
+  /// `MTL4MachineLearningPipelineState` values, untyped for the same reason.
+  let machineLearningPipelines = ResourceRegistry<AnyObject>(kind: "machine learning pipeline")
+  let meshes = ResourceRegistry<MeshEntry>(kind: "mesh")
+  let canvases = ResourceRegistry<Canvas2D>(kind: "canvas")
+  let animations = ResourceRegistry<NativeAnimation>(kind: "animation")
+
   func removeAll(owner: ObjectIdentifier) {
     textures.removeAll(owner: owner)
     buffers.removeAll(owner: owner)
     libraries.removeAll(owner: owner)
     computePipelines.removeAll(owner: owner)
     renderPipelines.removeAll(owner: owner)
+    samplers.removeAll(owner: owner)
+    depthStencilStates.removeAll(owner: owner)
+    heaps.removeAll(owner: owner)
+    events.removeAll(owner: owner)
+    archives.removeAll(owner: owner)
+    accelerationStructures.removeAll(owner: owner)
+    indirectCommandBuffers.removeAll(owner: owner)
+    argumentBuffers.removeAll(owner: owner)
+    effects.removeAll(owner: owner)
+    tensors.removeAll(owner: owner)
+    machineLearningPipelines.removeAll(owner: owner)
+    meshes.removeAll(owner: owner)
+    canvases.removeAll(owner: owner)
+    animations.removeAll(owner: owner)
+  }
+
+  func releaseBuffer(_ id: String) {
+    buffers.remove(id)
+    argumentBuffers.remove(id)
   }
 }
 
@@ -303,58 +359,23 @@ func runOnMain<T>(_ body: @escaping @MainActor () throws -> T) -> Promise<T> {
 enum MetalParsing {
   static func pixelFormat(_ name: String) throws -> MTLPixelFormat {
     switch name {
-    case "RGBA8Unorm": return .rgba8Unorm
-    case "RGBA8Unorm_sRGB": return .rgba8Unorm_srgb
-    case "BGRA8Unorm": return .bgra8Unorm
-    case "BGRA8Unorm_sRGB": return .bgra8Unorm_srgb
-    case "RGB10A2Unorm": return .rgb10a2Unorm
-    case "RG11B10Float": return .rg11b10Float
-    case "RGB9E5Float": return .rgb9e5Float
-    case "RGBA16Float": return .rgba16Float
-    case "RGBA32Float": return .rgba32Float
-    case "R32Float": return .r32Float
-    case "Depth32Float": return .depth32Float
-    case "Depth32Float_Stencil8": return .depth32Float_stencil8
+    case "Invalid": return .invalid
     case "Depth24Unorm_Stencil8":
       // Depth24Unorm_Stencil8 exists only on some Macs; it is unavailable on iOS/tvOS.
       throw MetalKitError.unsupported(
         "Depth24Unorm_Stencil8 is not supported on iOS/tvOS. Use Depth32Float_Stencil8 instead."
       )
-    case "Invalid": return .invalid
     default:
-      throw MetalKitError.invalidArgument("Unknown pixel format '\(name)'.")
+      guard let info = PixelFormats.byName[name] else {
+        throw MetalKitError.invalidArgument("Unknown pixel format '\(name)'.")
+      }
+      return info.format
     }
   }
 
   static func pixelFormatName(_ format: MTLPixelFormat) -> String {
-    switch format {
-    case .rgba8Unorm: return "RGBA8Unorm"
-    case .rgba8Unorm_srgb: return "RGBA8Unorm_sRGB"
-    case .bgra8Unorm: return "BGRA8Unorm"
-    case .bgra8Unorm_srgb: return "BGRA8Unorm_sRGB"
-    case .rgb10a2Unorm: return "RGB10A2Unorm"
-    case .rg11b10Float: return "RG11B10Float"
-    case .rgb9e5Float: return "RGB9E5Float"
-    case .rgba16Float: return "RGBA16Float"
-    case .rgba32Float: return "RGBA32Float"
-    case .r32Float: return "R32Float"
-    case .depth32Float: return "Depth32Float"
-    case .depth32Float_stencil8: return "Depth32Float_Stencil8"
-    case .invalid: return "Invalid"
-    default: return "Unknown(\(format.rawValue))"
-    }
-  }
-
-  /// Bytes per pixel for formats whose texels can be uploaded/read back as tightly packed rows.
-  static func bytesPerPixel(_ format: MTLPixelFormat) -> Int? {
-    switch format {
-    case .rgba8Unorm, .rgba8Unorm_srgb, .bgra8Unorm, .bgra8Unorm_srgb,
-      .rgb10a2Unorm, .rg11b10Float, .rgb9e5Float, .r32Float:
-      return 4
-    case .rgba16Float: return 8
-    case .rgba32Float: return 16
-    default: return nil
-    }
+    if format == .invalid { return "Invalid" }
+    return PixelFormats.info(format)?.name ?? "Unknown(\(format.rawValue))"
   }
 
   /// Color formats `CAMetalLayer` accepts for its drawables (and that `pixelFormat(_:)` can parse).
@@ -374,6 +395,10 @@ enum MetalParsing {
 
   static func isDepth(_ format: MTLPixelFormat) -> Bool {
     return format == .depth32Float || format == .depth16Unorm || format == .depth32Float_stencil8
+  }
+
+  static func isDepthOrStencil(_ format: MTLPixelFormat) -> Bool {
+    return isDepth(format) || format == .stencil8
   }
 
   static func textureUsage(_ names: [String]) throws -> MTLTextureUsage {
@@ -504,35 +529,13 @@ struct SizeRecord {
   }
 }
 
-struct TextureDescriptorRecord {
-  var width = 0
-  var height = 0
-  var pixelFormat = "RGBA8Unorm"
-  var usage: [String]? = nil
-  var mipmapLevelCount = 1
-  var sampleCount = 1
-  var arrayLength = 1
-  var depth = 1
-  var storageMode: String? = nil
-
-  init(_ descriptor: NativeTextureDescriptor) throws {
-    width = try intArg(descriptor.width, "width", default: 0)
-    height = try intArg(descriptor.height, "height", default: 0)
-    pixelFormat = descriptor.pixelFormat ?? "RGBA8Unorm"
-    usage = descriptor.usage
-    mipmapLevelCount = try intArg(descriptor.mipmapLevelCount, "mipmapLevelCount", default: 1)
-    sampleCount = try intArg(descriptor.sampleCount, "sampleCount", default: 1)
-    arrayLength = try intArg(descriptor.arrayLength, "arrayLength", default: 1)
-    depth = try intArg(descriptor.depth, "depth", default: 1)
-    storageMode = descriptor.storageMode
-  }
-}
-
 struct TextureRegionRecord {
   var x = 0
   var y = 0
+  var z = 0
   var width: Int? = nil
   var height: Int? = nil
+  var depth: Int? = nil
 
   init() {}
 
@@ -542,6 +545,8 @@ struct TextureRegionRecord {
     y = try intArg(region.y, "y", default: 0)
     width = try optionalIntArg(region.width, "width")
     height = try optionalIntArg(region.height, "height")
+    z = try intArg(region.z, "z", default: 0)
+    depth = try optionalIntArg(region.depth, "depth")
   }
 }
 
@@ -557,97 +562,6 @@ struct TextureTransferOptionsRecord {
     bytesPerRow = try optionalIntArg(options.bytesPerRow, "bytesPerRow")
     mipmapLevel = try intArg(options.mipmapLevel, "mipmapLevel", default: 0)
     slice = try intArg(options.slice, "slice", default: 0)
-  }
-}
-
-struct TextureLoadOptionsRecord {
-  /// Decode as sRGB (`RGBA8Unorm_sRGB`). Defaults to false so texel values match the file bytes.
-  var srgb = false
-  var storageMode: String? = nil
-  var generateMipmaps = false
-
-  init(_ options: NativeTextureLoadOptions?) {
-    guard let options else { return }
-    srgb = options.srgb ?? false
-    storageMode = options.storageMode
-    generateMipmaps = options.generateMipmaps ?? false
-  }
-}
-
-struct ColorAttachmentRecord {
-  var pixelFormat = "BGRA8Unorm"
-  var isBlendingEnabled = false
-  var rgbBlendOperation: String? = nil
-  var alphaBlendOperation: String? = nil
-  var sourceRGBBlendFactor: String? = nil
-  var sourceAlphaBlendFactor: String? = nil
-  var destinationRGBBlendFactor: String? = nil
-  var destinationAlphaBlendFactor: String? = nil
-
-  init() {}
-
-  init(_ attachment: NativeColorAttachment) {
-    pixelFormat = attachment.pixelFormat ?? "BGRA8Unorm"
-    isBlendingEnabled = attachment.isBlendingEnabled ?? false
-    rgbBlendOperation = attachment.rgbBlendOperation
-    alphaBlendOperation = attachment.alphaBlendOperation
-    sourceRGBBlendFactor = attachment.sourceRGBBlendFactor
-    sourceAlphaBlendFactor = attachment.sourceAlphaBlendFactor
-    destinationRGBBlendFactor = attachment.destinationRGBBlendFactor
-    destinationAlphaBlendFactor = attachment.destinationAlphaBlendFactor
-  }
-}
-
-struct RenderPipelineDescriptorRecord {
-  var libraryId = ""
-  var vertexFunction = ""
-  var fragmentFunction: String? = nil
-  var colorAttachments: [ColorAttachmentRecord]? = nil
-  var depthAttachmentPixelFormat: String? = nil
-  var stencilAttachmentPixelFormat: String? = nil
-  var sampleCount = 1
-  var alphaToCoverageEnabled = false
-  var alphaToOneEnabled = false
-  var rasterizationEnabled = true
-
-  init(_ descriptor: NativeRenderPipelineDescriptor) throws {
-    libraryId = descriptor.libraryId ?? ""
-    vertexFunction = descriptor.vertexFunction ?? ""
-    fragmentFunction = descriptor.fragmentFunction
-    colorAttachments = descriptor.colorAttachments?.map { ColorAttachmentRecord($0) }
-    depthAttachmentPixelFormat = descriptor.depthAttachmentPixelFormat
-    stencilAttachmentPixelFormat = descriptor.stencilAttachmentPixelFormat
-    sampleCount = try intArg(descriptor.sampleCount, "sampleCount", default: 1)
-    alphaToCoverageEnabled = descriptor.alphaToCoverageEnabled ?? false
-    alphaToOneEnabled = descriptor.alphaToOneEnabled ?? false
-    rasterizationEnabled = descriptor.rasterizationEnabled ?? true
-  }
-}
-
-/// One step of `dispatchComputeBatch`. Exactly one of `threadgroups` / `threads` is set.
-struct ComputeStepRecord {
-  var pipelineId: String
-  var buffers: [String]
-  var textures: [String]
-  var threadgroups: SizeRecord?
-  var threads: SizeRecord?
-  var threadsPerThreadgroup: SizeRecord?
-  var repeatCount: Int
-
-  init(_ step: NativeComputeStep) throws {
-    pipelineId = step.pipelineId
-    buffers = step.buffers ?? []
-    textures = step.textures ?? []
-    threadgroups = try step.threadgroups.map { try SizeRecord($0) }
-    threads = try step.threads.map { try SizeRecord($0) }
-    threadsPerThreadgroup = try step.threadsPerThreadgroup.map { try SizeRecord($0) }
-    repeatCount = try intArg(step.repeatCount, "repeatCount", default: 1)
-    guard (threadgroups == nil) != (threads == nil) else {
-      throw MetalKitError.invalidArgument("Each compute step needs exactly one of 'threadgroups' or 'threads'.")
-    }
-    guard repeatCount >= 1, repeatCount <= 100_000 else {
-      throw MetalKitError.invalidArgument("repeatCount must be between 1 and 100000.")
-    }
   }
 }
 

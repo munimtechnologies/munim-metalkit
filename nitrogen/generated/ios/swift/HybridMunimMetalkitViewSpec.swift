@@ -23,15 +23,25 @@ public protocol HybridMunimMetalkitViewSpec_protocol: HybridObject, HybridView {
   var vertexCount: Double? { get set }
   var instanceCount: Double? { get set }
   var primitiveType: String? { get set }
+  var indexBufferId: String? { get set }
+  var indexType: String? { get set }
+  var indexCount: Double? { get set }
+  var cullMode: String? { get set }
+  var frontFacingWinding: String? { get set }
   var computePipelineId: String? { get set }
   var computeThreads: [Double]? { get set }
   var buffers: [String]? { get set }
   var textures: [String]? { get set }
+  var samplers: [String]? { get set }
   var uniformBufferId: String? { get set }
   var renderScale: Double? { get set }
+  var scene: String? { get set }
+  var camera: String? { get set }
+  var lighting: String? { get set }
   var onLoad: ((_ event: NativeLoadEvent) -> Void)? { get set }
   var onRender: ((_ event: NativeFrameStats) -> Void)? { get set }
   var onError: ((_ event: NativeErrorEvent) -> Void)? { get set }
+  var onAnimationComplete: ((_ event: NativeAnimationEvent) -> Void)? { get set }
 
   // Methods
   func takeScreenshot(options: NativeScreenshotOptions?) throws -> Promise<NativeScreenshot>

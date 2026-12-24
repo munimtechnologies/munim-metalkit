@@ -26,10 +26,16 @@ data class NativeTextureRegion(
   val y: Double?,
   @DoNotStrip
   @Keep
+  val z: Double?,
+  @DoNotStrip
+  @Keep
   val width: Double?,
   @DoNotStrip
   @Keep
-  val height: Double?
+  val height: Double?,
+  @DoNotStrip
+  @Keep
+  val depth: Double?
 ) {
   /* primary constructor */
 
@@ -38,16 +44,20 @@ data class NativeTextureRegion(
     if (other !is NativeTextureRegion) return false
     return Objects.deepEquals(this.x, other.x)
       && Objects.deepEquals(this.y, other.y)
+      && Objects.deepEquals(this.z, other.z)
       && Objects.deepEquals(this.width, other.width)
       && Objects.deepEquals(this.height, other.height)
+      && Objects.deepEquals(this.depth, other.depth)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       x,
       y,
+      z,
       width,
-      height
+      height,
+      depth
     ).contentDeepHashCode()
   }
 
@@ -59,8 +69,8 @@ data class NativeTextureRegion(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(x: Double?, y: Double?, width: Double?, height: Double?): NativeTextureRegion {
-      return NativeTextureRegion(x, y, width, height)
+    private fun fromCpp(x: Double?, y: Double?, z: Double?, width: Double?, height: Double?, depth: Double?): NativeTextureRegion {
+      return NativeTextureRegion(x, y, z, width, height, depth)
     }
   }
 }

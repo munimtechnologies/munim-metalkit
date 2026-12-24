@@ -46,15 +46,25 @@ describe("toNativeViewProps", () => {
     }
   });
 
-  it("drops the unimplemented 1.x props", () => {
+  it("sends scenes as JSON with ids only", () => {
+    const texture = { id: "t", width: 4 };
     const native = toNativeViewProps({
-      scene: {} as never,
-      camera: {} as never,
-      lighting: {} as never,
-    }) as Record<string, unknown>;
-    expect(native.scene).toBeUndefined();
-    expect(native.camera).toBeUndefined();
-    expect(native.lighting).toBeUndefined();
+      scene: {
+        meshes: [{ id: "m", vertexCount: 3, materialIndex: 0 } as never],
+        materials: [{ shininess: 8, diffuseTexture: texture }],
+      },
+      camera: { position: { x: 0, y: 0, z: 5 } },
+      lighting: { ambientColor: { red: 1, green: 1, blue: 1 } },
+      indexBufferId: "i",
+      samplers: ["s"],
+    });
+    expect(JSON.parse(native.scene!)).toEqual({
+      meshes: [{ id: "m", materialIndex: 0 }],
+      materials: [{ shininess: 8, diffuseTexture: { id: "t" } }],
+    });
+    expect(JSON.parse(native.camera!).position.z).toBe(5);
+    expect(JSON.parse(native.lighting!).ambientColor.red).toBe(1);
+    expect(native).toMatchObject({ indexBufferId: "i", samplers: ["s"] });
   });
 
   it("lists every converted prop in VIEW_PROP_NAMES", () => {

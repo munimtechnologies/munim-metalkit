@@ -76,6 +76,16 @@ namespace margelo::nitro::munimmetalkit {
     void setInstanceCount(std::optional<double> instanceCount) override;
     std::optional<std::string> getPrimitiveType() override;
     void setPrimitiveType(const std::optional<std::string>& primitiveType) override;
+    std::optional<std::string> getIndexBufferId() override;
+    void setIndexBufferId(const std::optional<std::string>& indexBufferId) override;
+    std::optional<std::string> getIndexType() override;
+    void setIndexType(const std::optional<std::string>& indexType) override;
+    std::optional<double> getIndexCount() override;
+    void setIndexCount(std::optional<double> indexCount) override;
+    std::optional<std::string> getCullMode() override;
+    void setCullMode(const std::optional<std::string>& cullMode) override;
+    std::optional<std::string> getFrontFacingWinding() override;
+    void setFrontFacingWinding(const std::optional<std::string>& frontFacingWinding) override;
     std::optional<std::string> getComputePipelineId() override;
     void setComputePipelineId(const std::optional<std::string>& computePipelineId) override;
     std::optional<std::vector<double>> getComputeThreads() override;
@@ -84,16 +94,26 @@ namespace margelo::nitro::munimmetalkit {
     void setBuffers(const std::optional<std::vector<std::string>>& buffers) override;
     std::optional<std::vector<std::string>> getTextures() override;
     void setTextures(const std::optional<std::vector<std::string>>& textures) override;
+    std::optional<std::vector<std::string>> getSamplers() override;
+    void setSamplers(const std::optional<std::vector<std::string>>& samplers) override;
     std::optional<std::string> getUniformBufferId() override;
     void setUniformBufferId(const std::optional<std::string>& uniformBufferId) override;
     std::optional<double> getRenderScale() override;
     void setRenderScale(std::optional<double> renderScale) override;
+    std::optional<std::string> getScene() override;
+    void setScene(const std::optional<std::string>& scene) override;
+    std::optional<std::string> getCamera() override;
+    void setCamera(const std::optional<std::string>& camera) override;
+    std::optional<std::string> getLighting() override;
+    void setLighting(const std::optional<std::string>& lighting) override;
     std::optional<std::function<void(const NativeLoadEvent& /* event */)>> getOnLoad() override;
     void setOnLoad(const std::optional<std::function<void(const NativeLoadEvent& /* event */)>>& onLoad) override;
     std::optional<std::function<void(const NativeFrameStats& /* event */)>> getOnRender() override;
     void setOnRender(const std::optional<std::function<void(const NativeFrameStats& /* event */)>>& onRender) override;
     std::optional<std::function<void(const NativeErrorEvent& /* event */)>> getOnError() override;
     void setOnError(const std::optional<std::function<void(const NativeErrorEvent& /* event */)>>& onError) override;
+    std::optional<std::function<void(const NativeAnimationEvent& /* event */)>> getOnAnimationComplete() override;
+    void setOnAnimationComplete(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& onAnimationComplete) override;
 
   public:
     // Methods

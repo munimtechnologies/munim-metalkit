@@ -45,20 +45,18 @@
 
 ## Introduction
 
-**munim-metalkit** exposes a working slice of Apple's Metal to React Native / Expo apps: compile
-Metal Shading Language at runtime, run compute kernels on your own buffers and textures, and host an
-`MTKView` that draws **your own shaders every display-link frame without calling JavaScript** (with an
-optional per-frame compute pass and MetalFX upscaling). Buffers can be mapped into JavaScript with no
-copy. It is built on [Nitro Modules](https://nitro.margelo.com)
-(a Swift HybridObject and a HybridView), so it works in bare React Native apps and in Expo apps.
+**munim-metalkit** gives React Native and Expo apps Apple's Metal: compile Metal Shading Language at
+runtime, run compute kernels, render offscreen, trace rays, upscale with MetalFX, use Metal 4 tensors
+and Metal Performance Shaders, and host an `MTKView` that draws **your own shaders every display-link
+frame without calling JavaScript**. Buffers can be mapped into JavaScript with no copy. Meshes, lit
+scenes and a 2D canvas that draws into GPU memory are included. It is built on
+[Nitro Modules](https://nitro.margelo.com) (a Swift HybridObject and a HybridView), so it works in bare
+React Native apps and in Expo apps.
 
-It is **iOS-only**. Earlier 1.x releases advertised a complete MetalKit API with Android (OpenGL ES)
-and web (WebGL) backends; most of that was stubs that returned fake ids. 2.0 removes the pretence:
-everything below marked "Works" is implemented and covered by the example app's self-test, and
-everything else rejects with a clear `ERR_NOT_IMPLEMENTED` error instead of silently succeeding.
+It is **iOS-only**. On Android and web every method rejects with `ERR_METAL_UNAVAILABLE`.
 
 Requires React Native with the New Architecture, `react-native-nitro-modules` 0.37.2 or newer
-(the bindings are generated with nitrogen 0.37.2), and iOS 16.4+. Tested with React Native 0.88.1
+(the bindings are generated with nitrogen 0.37.2), and iOS 16.4+. Tested with React Native 0.88.2
 (Expo SDK 58). Expo is not required.
 
 Building with Xcode 27: apps built with the iOS 27 SDK must adopt the UIScene lifecycle or they
@@ -74,46 +72,51 @@ use `UIScreen.main` or key-window lookups.
 | Platforms | iOS only | iOS, Android, web | iOS, Android, web | iOS, Android, web |
 | Per-frame work | native display link, no JS per frame | JS (or worklet) encodes every frame | Reanimated/worklets drive uniforms | JS issues every GL call |
 | GPU compute | yes (+ batches, per-frame view compute) | yes | no | no (WebGL) |
-| Metal-only features | MetalFX upscaling, Metal 4 / tensor / mesh-shader capability report | no | no | no |
+| Metal-only features | ray tracing, mesh shaders, MetalFX, Metal 4 tensors, Metal Performance Shaders | no | no | no |
 
 Pick munim-metalkit when you target Apple platforms and want Metal itself (MSL, Metal-specific
 features, no translation layer); pick react-native-wgpu when you need the same GPU code on Android.
 
 ## What works
 
-| Area | API | iOS | Android | Web |
-| --- | --- | --- | --- | --- |
-| Device | `isMetalAvailable`, `getDeviceInfo`, `getMetalCapabilities` | Works | `false` / rejects | `false` / rejects |
-| Buffers | `createBuffer`, `createBufferWithData`, `updateBuffer`, `getBufferContents`, `releaseBuffer` | Works (Shared and Private storage) | Rejects | Rejects |
-| Textures | `createTexture`, `updateTexture`, `readTexture`, `loadTextureFromURL`, `loadTextureFromData`, `generateMipmaps`, `releaseTexture` | Works (2D / 2D-array, Shared and Private) | Rejects | Rejects |
-| Shaders | `createShaderLibrary` (MSL source), `getShaderLibraryFunctionNames`, `releaseShaderLibrary` | Works, compiler errors are reported | Rejects | Rejects |
-| Compute | `createComputePipelineState`, `dispatchCompute`, `releaseComputePipelineState` | Works | Rejects | Rejects |
-| Compute batches | `dispatchComputeBatch` (many dispatches / `repeatCount`, one submission) | Works | Rejects | Rejects |
-| Zero-copy buffers | `mapBuffer` (ArrayBuffer aliasing a Shared `MTLBuffer`) | Works | Throws `ERR_METAL_UNAVAILABLE` | Throws `ERR_METAL_UNAVAILABLE` |
-| Render pipelines | `createRenderPipelineState`, `releaseRenderPipelineState` | Works; draw with them through the view's `renderPipelineId` | Rejects | Rejects |
-| View | `<MunimMetalkitView>` props (`preferredFramesPerSecond`, `paused`, `enableSetNeedsDisplay`, `clearColor`, `colorPixelFormat`, `depthStencilPixelFormat`, `sampleCount`, `drawableSize`, `autoResizeDrawable`), events `onLoad`/`onRender`/`onError` | Works; draws the built-in shader (a rotating RGB triangle) unless a custom pipeline is set | Empty view, `onError` | Empty view, `onError` |
-| Custom rendering in the view | `renderPipelineId`, `vertexCount`, `instanceCount`, `primitiveType`, `computePipelineId`, `computeThreads`, `buffers`, `textures`, `uniformBufferId` | Works: native per-frame compute + draw, triple-buffered uniforms, built-in `MunimFrame` uniforms | Ignored (view reports `ERR_METAL_UNAVAILABLE`) | Ignored |
-| Upscaling | view `renderScale` (MetalFX spatial) | Works where MetalFX is supported; elsewhere `onError` `ERR_UNSUPPORTED` and full-size rendering | Ignored | Ignored |
-| High refresh rate | `preferredFramesPerSecond={0}` (screen maximum, 120 Hz on ProMotion) | Works | Ignored | Ignored |
-| View control | `startRendering`, `stopRendering`, `pauseRendering`, `resumeRendering`, `setNeedsDisplay`, `setPreferredFramesPerSecond`, `setClearColor`, `setDrawableSize` | Works (applies to every mounted view) | Rejects | Rejects |
-| Screenshots | `takeScreenshot()` (module or view ref) | Works: real drawable pixels as base64 PNG or a `file://` PNG | Rejects | Rejects |
-| Performance | `getPerformanceInfo` | Works: GPU times from `gpuStartTime`/`gpuEndTime`, frame times, device memory | Rejects | Rejects |
-| Meshes | `createMesh`, `loadMeshFromURL`, `loadMeshFromData`, `updateMesh`, `releaseMesh` | `ERR_NOT_IMPLEMENTED` | Rejects | Rejects |
-| Animations | `createAnimation`, `start/pause/stopAnimation`, `setAnimationTime`, `releaseAnimation` | `ERR_NOT_IMPLEMENTED` | Rejects | Rejects |
-| Scene | `setScene`, `updateCamera`, `updateLighting`, view props `scene`/`camera`/`lighting` | `ERR_NOT_IMPLEMENTED` (props ignored with a dev warning) | Rejects | Rejects |
-| 2D canvas | `createCanvas2D`, `draw*2D`, layers, styles, export/import (all `*Canvas2D`/layer methods) | `ERR_NOT_IMPLEMENTED` (never had native code) | Rejects | Rejects |
+| Area | API | iOS |
+| --- | --- | --- |
+| Device | `isMetalAvailable`, `getDeviceInfo`, `getMetalCapabilities` | Works |
+| Buffers | `createBuffer`, `createBufferWithData`, `updateBuffer`, `getBufferContents`, `mapBuffer`, `releaseBuffer` | Works (Shared and Private storage) |
+| Textures | `createTexture`, `createTextureView`, `updateTexture`, `readTexture`, `loadTextureFromURL`, `loadTextureFromData`, `generateMipmaps`, `exportTexture`, `releaseTexture` | Works: 1D, 2D, 3D, cube, arrays, multisample, buffer-backed; every iOS color format, ASTC / ETC2 / BC |
+| Samplers, depth-stencil | `createSamplerState`, `createDepthStencilState` | Works |
+| Memory | `createHeap`, `getHeapInfo`, `createArgumentBuffer` | Works; argument buffers need A13 |
+| Synchronisation | `createSharedEvent`, `signalSharedEvent`, `waitForSharedEvent`, `getSharedEventValue` | Works |
+| Shaders | `createShaderLibrary` (macros, language version up to 4.1, math mode), `createShaderLibraryFromData`, `loadShaderLibrary`, `getFunctionConstants` | Works, compiler errors are reported |
+| Compute | `createComputePipelineState` (function constants, archives), `dispatchCompute`, `dispatchComputeBatch` | Works |
+| Render pipelines | `createRenderPipelineState` (vertex descriptors, blending, write masks, MSAA, mesh shaders) | Works; mesh shaders need A14 / M1 |
+| Pipeline cache | `createBinaryArchive`, `serializeBinaryArchive` | Works |
+| Passes | `submitPasses`, `renderPass`, `blit`, `createIndirectCommandBuffer` | Works: offscreen rendering, indirect draws and dispatches, per-pass GPU timestamps |
+| Ray tracing | `createAccelerationStructure`, `refitAccelerationStructure` | Works where `raytracing` is reported |
+| MetalFX | `createMetalFXEffect`, `applyMetalFXEffect`, view `renderScale` | Spatial and temporal upscaling; denoised upscaling and frame interpolation on iOS 26. Not in the Simulator |
+| Metal 4 | `createTensor`, `updateTensor`, `readTensor`, `dispatchMetal4`, `compiler: "metal4"` | iOS 26, A14 / M1. Not in the Simulator |
+| Metal 4 networks | `createMachineLearningPipelineState` | iOS 26. Needs your own `.mtlpackage`; not covered by the self-test |
+| Performance Shaders | `applyImageFilter`, `getImageStatistics`, `getImageHistogram`, `multiplyMatrices`, `solveLinearSystem`, `fourierTransform` (iOS 17) | Works |
+| Meshes | `createMesh`, `loadMeshFromURL`, `loadMeshFromData`, `updateMesh`, `releaseMesh` | Works: OBJ, PLY, STL, USD |
+| Scenes | `setScene`, `updateCamera`, `updateLighting`, `renderScene`, view props `scene` / `camera` / `lighting` | Works: Blinn-Phong, material textures, 16 point and spot lights |
+| Animations | `createAnimation`, `start/pause/stopAnimation`, `setAnimationTime`, `getAnimation`, view `onAnimationComplete` | Works: native clocks that write into a buffer every frame |
+| 2D canvas | `createCanvas2D`, `draw*2D`, layers, styles, transforms, pixels, import and export | Works; `webp` export depends on the system |
+| View | `<MunimMetalkitView>`: custom pipelines, indexed draws, per-frame compute, uniforms, samplers, scenes, screenshots | Works |
+| View control | `startRendering`, `stopRendering`, `pauseRendering`, `resumeRendering`, `setNeedsDisplay`, `setPreferredFramesPerSecond`, `setClearColor`, `setDrawableSize` | Works (applies to every mounted view) |
+| Screenshots, stats | `takeScreenshot`, `getPerformanceInfo` | Works |
 
-On Android and web every async method rejects with `ERR_METAL_UNAVAILABLE`.
+Every `create...` has a `release...`. Resources of a module instance are also freed when JavaScript
+reloads. On Android and web `isMetalAvailable()` is false, `mapBuffer` throws, the view is empty and
+calls `onError`, and everything else rejects with `ERR_METAL_UNAVAILABLE`.
 
 ### Error codes
 
 | Code | Meaning |
 | --- | --- |
-| `ERR_NOT_IMPLEMENTED` | Declared in the types but not implemented. |
 | `ERR_METAL_UNAVAILABLE` | No Metal device (Android, web). |
 | `ERR_NOT_FOUND` | Unknown or already released resource id. |
 | `ERR_INVALID_ARGUMENT` | Bad sizes, empty data, out-of-bounds regions, unknown enum strings. |
-| `ERR_UNSUPPORTED` | Valid on some Apple platform but not here (e.g. `Depth24Unorm_Stencil8` on iOS, `Managed` storage). |
+| `ERR_UNSUPPORTED` | This device, OS version or build does not have the feature. Check `getMetalCapabilities()` first. |
 | `ERR_SHADER_COMPILATION` | MSL compile failure; the message contains the compiler log. |
 | `ERR_GPU` | Metal failed to create an object or a command buffer reported an error. |
 
@@ -266,11 +269,12 @@ Binding rules (all stages: vertex, fragment and the per-frame kernel):
 | --- | --- |
 | `buffers[i]` | `[[buffer(i)]]`, i < 29 |
 | `textures[i]` | `[[texture(i)]]`, i < 31 |
+| `samplers[i]` | `[[sampler(i)]]`, i < 16 |
 | `uniformBufferId` snapshot | `[[buffer(29)]]` (`UNIFORMS_INDEX`) |
 | `MunimFrame` (`time`, `deltaTime`, `resolution`, `frameIndex`, `renderScale`; see `MUNIM_FRAME_MSL`) | `[[buffer(30)]]` (`FRAME_UNIFORMS_INDEX`) |
 
 - The view draws `drawPrimitives(primitiveType, 0, vertexCount, instanceCount)` (defaults:
-  `"Triangle"`, 3, 1). `FULLSCREEN_TRIANGLE_MSL` declares a vertex function covering the target with
+  `"Triangle"`, 3, 1), or the indices of `indexBufferId` when it is set. `FULLSCREEN_TRIANGLE_MSL` declares a vertex function covering the target with
   3 vertices.
 - The pipeline must match the view: color attachment 0 = `colorPixelFormat`, `sampleCount` = the
   view's, depth/stencil format unset or equal to `depthStencilPixelFormat`. With a depth format the
@@ -292,6 +296,170 @@ Binding rules (all stages: vertex, fragment and the per-frame kernel):
 - On iPhone, more than 60 fps needs `CADisableMinimumFrameDurationOnPhone` = `true` in Info.plist
   (in Expo: `ios.infoPlist` in app.json). iPad ProMotion displays do not need it.
 
+## Render passes and GPU submissions
+
+`submitPasses` runs any mix of render, compute, blit, MetalFX and image filter passes in one command
+buffer. `renderPass`, `blit`, `applyImageFilter` and `applyMetalFXEffect` are shorthands for one pass.
+
+```ts
+const image = await MunimMetalkit.createTexture({
+  width: 512, height: 512, pixelFormat: "RGBA8Unorm", usage: ["RenderTarget", "ShaderRead"],
+});
+const pipeline = await MunimMetalkit.createRenderPipelineState({
+  libraryId, vertexFunction: "vs", fragmentFunction: "fs", sampleCount: 4,
+  colorAttachments: [{ pixelFormat: "RGBA8Unorm", isBlendingEnabled: true }],
+  depthAttachmentPixelFormat: "Depth32Float",
+  vertexDescriptor: {
+    layouts: [{ stride: 24 }],
+    attributes: [{ format: "Float3" }, { format: "Float3", offset: 12 }],
+  },
+});
+const depth = await MunimMetalkit.createDepthStencilState({
+  depthCompareFunction: "Less", depthWriteEnabled: true,
+});
+
+const { gpuTimeMs, passes } = await MunimMetalkit.submitPasses([
+  { type: "compute", steps: [{ pipelineId: simulate.id, buffers: [points.id], threads: { width: 1000 } }] },
+  {
+    type: "render",
+    sampleCount: 4, // transient multisample memory, resolved into the texture
+    colorAttachments: [{ textureId: image.id, clearColor: { red: 0, green: 0, blue: 0 } }],
+    depthAttachment: {}, // transient depth memory
+    draws: [{
+      pipelineId: pipeline.id, depthStencilStateId: depth.id,
+      buffers: [points.id], indexBufferId: indices.id, instanceCount: 10,
+      uniforms: new Float32Array(viewProjection), // [[buffer(29)]]
+    }],
+  },
+], { profile: true }); // GPU time of every pass
+
+const png = await MunimMetalkit.exportTexture(image.id); // { width, height, base64 }
+```
+
+- Bindings are those of the view: `buffers[i]` at `[[buffer(i)]]`, `textures[i]` at `[[texture(i)]]`,
+  `samplers[i]` at `[[sampler(i)]]` and `uniforms` (bytes) at `[[buffer(29)]]`, in every stage.
+- Ids, ranges and pipeline / attachment formats are checked before anything is encoded, so a mistake
+  rejects with a message instead of aborting the app. What a shader reads through a wrong binding or a
+  wrong index is not checked.
+- Draws can be indexed, instanced, indirect (`indirectBufferId`), replayed from an indirect command
+  buffer, a mesh (`meshId`), or a mesh-shader dispatch (`meshThreadgroups`). State such as
+  `cullMode`, `viewport` or `depthStencilStateId` belongs to one draw and is not inherited.
+- `waitFor` and `signal` order submissions with shared events.
+
+### Ray tracing
+
+```ts
+const mesh = await MunimMetalkit.createAccelerationStructure({
+  geometries: [{ vertexBufferId: vertices.id, indexBufferId: indices.id }],
+});
+const world = await MunimMetalkit.createAccelerationStructure({
+  instances: [{ accelerationStructureId: mesh.id, userId: 7, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0] }],
+});
+// kernel void trace(instance_acceleration_structure world [[buffer(0)]], ...)
+await MunimMetalkit.dispatchComputeBatch([
+  { pipelineId: trace.id, buffers: [world.id, rays.id, hits.id], threads: { width: rayCount } },
+]);
+```
+
+Pass `refittable: true` and call `refitAccelerationStructure` after moving vertices or instances.
+Bounding boxes are intersected by your shader with `intersection_query`.
+
+### MetalFX
+
+`createMetalFXEffect` makes a `SpatialScaler`, `TemporalScaler`, `TemporalDenoisedScaler` or
+`FrameInterpolator`; run it with `applyMetalFXEffect` or as a `"metalFX"` pass after the render pass
+that produced its input. The output texture must be `Private` and usually needs the `ShaderWrite` and
+`RenderTarget` usages. Temporal effects take depth, motion vectors and the frame's jitter; pass
+`reset: true` on the first frame and after camera cuts.
+
+### Metal 4
+
+```ts
+const tensor = await MunimMetalkit.createTensor({
+  dimensions: [3, 2], data: new Float32Array([1, 2, 3, 4, 5, 6]), // innermost dimension first
+});
+const library = await MunimMetalkit.createShaderLibrary(source, { languageVersion: "4.0" });
+// kernel void k(tensor<device float, dextents<int, 2>> t [[buffer(0)]], ...)
+const kernel = await MunimMetalkit.createComputePipelineState(library, "k", { compiler: "metal4" });
+await MunimMetalkit.dispatchMetal4([
+  { pipelineId: kernel.id, buffers: [tensor.id], threads: { width: 3, height: 2 } },
+]);
+const result = new Float32Array(await MunimMetalkit.readTensor(tensor.id));
+```
+
+`dispatchMetal4` runs on an `MTL4CommandQueue`, handles residency and barriers between the steps, and
+is the only way to bind tensors. It also runs networks: load an `.mtlpackage` with
+`loadShaderLibrary(url)` and create a `createMachineLearningPipelineState`.
+
+### Performance Shaders
+
+```ts
+await MunimMetalkit.applyImageFilter({
+  filter: "GaussianBlur", sigma: 4, sourceTextureId: photo.id, destinationTextureId: blurred.id,
+});
+const { mean } = await MunimMetalkit.getImageStatistics(photo.id);
+await MunimMetalkit.fourierTransform({
+  inputBufferId: samples.id, outputBufferId: spectrum.id, shape: [1024], transform: "RealToHermitean",
+});
+```
+
+### Function constants and pipeline archives
+
+`constants: { scale: 2, useGamma: true }` sets a function's `[[function_constant(n)]]` values by name,
+for compute and render pipelines. To skip compilation on the next launch, create pipelines with a
+`binaryArchiveId` and save the archive:
+
+```ts
+const archive = await MunimMetalkit.createBinaryArchive("app.metalarchive"); // empty the first time
+await MunimMetalkit.createComputePipelineState(library, "k", { binaryArchiveId: archive.id });
+await MunimMetalkit.serializeBinaryArchive(archive.id, "app.metalarchive"); // caches directory
+```
+
+## Meshes, scenes, animations
+
+```tsx
+const mesh = await MunimMetalkit.loadMeshFromURL("file:///.../model.usdz");
+
+<MunimMetalkitView
+  style={{ height: 300 }}
+  sampleCount={4}
+  scene={{ meshes: [mesh], materials: [{ diffuseTexture: texture, shininess: 64 }] }}
+  camera={{ position: { x: 0, y: 1, z: 4 }, fov: 45 }}
+  lighting={{ directionalDirection: { x: 0, y: -1, z: -1 } }}
+/>;
+```
+
+- Loaded meshes use the vertex layout `MESH_VERTEX_MSL` (position, normal, uv) and have one submesh
+  per material. To draw one with your own pipeline, pass `meshId` in a draw.
+- `scene` is drawn when the view has no `renderPipelineId`. `renderScene` draws one into a texture.
+- Animations are native clocks with easing. With a `target` they write interpolated floats into a
+  Shared buffer for every frame, e.g. the view's `uniformBufferId`:
+
+```ts
+const pulse = await MunimMetalkit.createAnimation({
+  duration: 0.8, autoreverses: true, repeatCount: Infinity, timingFunction: "EaseInEaseOut",
+  target: { bufferId: params.id, offset: 0, from: [1, 1, 1], to: [1, 0.5, 0.2] },
+});
+await MunimMetalkit.startAnimation(pulse.id);
+```
+
+## 2D canvas
+
+```ts
+const canvas = await MunimMetalkit.createCanvas2D(512, 512);
+MunimMetalkit.clearCanvas2D(canvas.id, { red: 1, green: 1, blue: 1, alpha: 1 });
+MunimMetalkit.drawCircle2D(canvas.id, { center: { x: 256, y: 256 }, radius: 100 },
+  { color: { red: 1, green: 0, blue: 0, alpha: 1 } });
+await MunimMetalkit.drawText2D(canvas.id, "Hello", { x: 256, y: 256 },
+  { fontSize: 48, alignment: "center", baseline: "middle" });
+// Use canvas.texture.id in a shader or a material: it is the canvas, not a copy.
+const png = await MunimMetalkit.exportCanvas2D(canvas.id, "png");
+```
+
+Drawing is done by Core Graphics on the CPU, in call order, straight into the texture's memory.
+Coordinates are pixels from the top-left corner. Layers have their own pixels, opacity and blend mode;
+a canvas with several layers is recomposited after every call, so draw many shapes before adding layers.
+
 ## API notes
 
 ### Textures
@@ -299,10 +467,15 @@ Binding rules (all stages: vertex, fragment and the per-frame kernel):
 - `createTexture({ width, height, pixelFormat, usage?, storageMode?, mipmapLevelCount?, arrayLength?, sampleCount?, depth? })`
   - `storageMode` defaults to `Shared` (Apple GPUs have unified memory). `Private` textures are
     uploaded and read through a blit. Depth and multisample textures are always `Private`.
+  - `textureType` selects `1D`, `Cube`, `CubeArray` or `TextureBuffer`; `bufferId` uses a buffer's
+    memory (linear textures), `heapId` a heap's.
   - `usage` accepts one value or an array (`ShaderRead`, `ShaderWrite`, `RenderTarget`, `PixelFormatView`).
 - `updateTexture(id, data, region?, { bytesPerRow?, mipmapLevel?, slice? })` and
-  `readTexture(id, region?, options?)` work on 2D and 2D-array textures with 4/8/16-byte formats
-  (`RGBA8Unorm`, `BGRA8Unorm`, `R32Float`, `RGBA16Float`, `RGBA32Float`, ...).
+  `readTexture(id, region?, options?)` work on every single-sampled color texture. `slice` is the array
+  slice or cube face; `z` and `depth` select a part of a 3D texture. Compressed formats take whole
+  blocks.
+- The three-component formats new in iOS 27 (`RGB32Float`, ...) are not offered: Metal aborts the
+  process on GPUs that lack them and has no way to ask. Use `packed_float3` buffers.
 - `loadTextureFromURL(url)` accepts `file://` and `http(s)://` URLs; `loadTextureFromData(bytes)`
   decodes PNG/JPEG/etc. Pass `{ srgb: true }` to decode as sRGB.
 - `Depth24Unorm_Stencil8` does not exist on iOS and is rejected; use `Depth32Float_Stencil8`.
@@ -340,7 +513,7 @@ await MunimMetalkit.dispatchComputeBatch([
 ]);
 ```
 
-### Metal 4 capabilities
+### Capabilities
 
 `getMetalCapabilities()` tells you what the device and OS support beyond the classic Metal API,
 without throwing for missing features:
@@ -348,7 +521,8 @@ without throwing for missing features:
 ```ts
 const caps = await MunimMetalkit.getMetalCapabilities();
 // { osVersion: "27.0", compiledWithMetal4SDK: true, appleGPUFamily: 9, metal3: true, metal4: true,
-//   mtl4CommandQueue: true, mtl4Compiler: true, tensors: true, residencySets: true, raytracing: true }
+//   mtl4CommandQueue: true, mtl4Compiler: true, tensors: true, residencySets: true, raytracing: true,
+//   argumentBuffers: true, gpuTimestamps: true, performanceShaders: true, ... }
 if (!caps.metal4) console.log(caps.unsupportedReason);
 ```
 
@@ -361,11 +535,11 @@ if (!caps.metal4) console.log(caps.unsupportedReason);
 - `residencySets` reports `MTLDevice.makeResidencySet` (iOS 18+). `appleGPUFamily` is the highest
   `MTLGPUFamily.appleN`; `getDeviceInfo().gpuFamilies` now also lists `apple10`/`apple11` on GPUs
   that have them.
-- `metalFXSpatial`, `metalFXTemporal` and `metalFXFrameInterpolation` (iOS 26+) report MetalFX
-  support; `meshShaders` (Apple7+) and `nonUniformThreadgroups` (Apple4+) report GPU family features.
-- The module itself still renders and computes through the classic `MTLCommandQueue`, which keeps
-  resources resident automatically, so it does not use `MTKView.residencySet` (iOS 26.4) or MTL4
-  command buffers yet.
+- `metalFXSpatial`, `metalFXTemporal`, `metalFXDenoisedScaling` and `metalFXFrameInterpolation` report
+  MetalFX support; `meshShaders` (Apple7+) and `nonUniformThreadgroups` (Apple4+) report GPU family
+  features.
+- The view and `submitPasses` use the classic `MTLCommandQueue`, which keeps resources resident
+  automatically. Only `dispatchMetal4` uses the Metal 4 queue.
 
 ### Performance
 
@@ -375,14 +549,13 @@ name, `recommendedMaxWorkingSetSize`, `currentAllocatedSize`, and live resource 
 
 ## Example app
 
-`example/` renders the built-in view and a GPU-driven custom-shader view (per-frame compute into a
-texture, tint buttons that write mapped memory, a MetalFX 50% toggle), runs a self-test on launch
-(capability report, compute doubling, compute batches, `mapBuffer` aliasing, buffer/texture round
-trips including Private storage, error paths, the custom view's per-frame compute and uniforms,
-screenshots, performance info) and logs one line:
+`example/` renders the built-in view, a GPU-driven custom-shader view (per-frame compute into a
+texture, tint buttons that write mapped memory, a MetalFX 50% toggle) and a lit cube textured with a 2D
+canvas. On launch it runs a self-test that computes known results with every feature above and compares
+the numbers (`selftest.ts`, `gpuSelftest.ts`), and logs one line:
 
 ```
-MUNIM_METALKIT_SELFTEST {"platform":"ios","passed":23,"failed":0,"checks":{...}}
+MUNIM_METALKIT_SELFTEST {"platform":"ios","passed":52,"failed":0,"checks":{...}}
 ```
 
 "Run benchmark" times 4 MB uploads (`updateBuffer` Shared/Private, `mapBuffer`), 4 MB readbacks
@@ -396,7 +569,7 @@ npm install                 # at the repository root
 cd example
 npx expo run:ios            # simulator
 npx expo run:ios --device   # device (signing team is set in app.json)
-npx expo run:android        # checks that every call rejects with ERR_METAL_UNAVAILABLE (6 checks)
+npx expo run:android        # checks that every call rejects with ERR_METAL_UNAVAILABLE (7 checks)
 ```
 
 ## Upgrading from 2.x
@@ -419,7 +592,7 @@ JavaScript API is unchanged: the same exports, types, methods, props, events and
 - `createRenderPipelineState` requires `libraryId` and `vertexFunction`.
 - `takeScreenshot()` resolves with `{ width, height, base64 | uri }` instead of an empty array.
 - Buffers and textures default to Shared storage (1.x defaulted to Private and then crashed on CPU access).
-- Mesh, animation, scene and 2D canvas methods reject with `ERR_NOT_IMPLEMENTED` instead of returning fake ids.
+- Mesh, animation, scene and 2D canvas methods rejected with `ERR_NOT_IMPLEMENTED` in 2.0 to 3.1 and are implemented since.
 - The `hello()`/`setValueAsync()` template leftovers and the module-level events were removed.
 - Android and web no longer pretend to implement Metal.
 

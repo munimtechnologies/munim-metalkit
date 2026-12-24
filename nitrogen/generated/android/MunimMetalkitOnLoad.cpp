@@ -20,6 +20,7 @@
 #include "JFunc_void_NativeLoadEvent.hpp"
 #include "JFunc_void_NativeFrameStats.hpp"
 #include "JFunc_void_NativeErrorEvent.hpp"
+#include "JFunc_void_NativeAnimationEvent.hpp"
 #include "views/JHybridMunimMetalkitViewStateUpdater.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
@@ -58,6 +59,7 @@ void registerAllNatives() {
   margelo::nitro::munimmetalkit::JFunc_void_NativeLoadEvent_cxx::registerNatives();
   margelo::nitro::munimmetalkit::JFunc_void_NativeFrameStats_cxx::registerNatives();
   margelo::nitro::munimmetalkit::JFunc_void_NativeErrorEvent_cxx::registerNatives();
+  margelo::nitro::munimmetalkit::JFunc_void_NativeAnimationEvent_cxx::registerNatives();
   margelo::nitro::munimmetalkit::views::JHybridMunimMetalkitViewStateUpdater::registerNatives();
 
   // Register Nitro Hybrid Objects

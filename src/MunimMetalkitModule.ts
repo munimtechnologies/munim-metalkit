@@ -1,75 +1,18 @@
-import { Platform } from "react-native";
 import { NitroModules } from "react-native-nitro-modules";
 
-import type {
-  Animation,
-  AnimationDescriptor,
-  BinaryData,
-  BrushStyle,
-  Buffer,
-  BufferDescriptor,
-  CameraDescriptor,
-  Canvas2D,
-  Circle2D,
-  Color2D,
-  ComputeBatchResult,
-  ComputeDispatchResult,
-  ComputePipelineState,
-  ComputeStep,
-  DeviceInfo,
-  DispatchComputeOptions,
-  DrawingLayer,
-  Ellipse2D,
-  FillStyle,
-  LightingDescriptor,
-  LineStyle,
-  MTLPixelFormat,
-  Mesh,
-  MetalCapabilities,
-  MeshDescriptor,
-  MunimMetalkitModuleEvents,
-  Path2D,
-  PerformanceInfo,
-  Point2D,
-  Rectangle2D,
-  RenderPipelineState,
-  SceneDescriptor,
-  Screenshot,
-  ScreenshotOptions,
-  ShaderDescriptor,
-  TextStyle,
-  Texture,
-  TextureDescriptor,
-  TextureLoadOptions,
-  TextureRegion,
-  TextureTransferOptions,
-  ThreadSize,
-} from "./MunimMetalkit.types";
-import {
-  call,
-  callSync,
-  makeError,
-  toArrayBuffer,
-  toScreenshot,
-} from "./internal";
-import { NOT_IMPLEMENTED_METHOD_NAMES } from "./methodNames";
+import type * as T from "./MunimMetalkit.types";
+import type * as G from "./gpu.types";
+import { call, callSync, toArrayBuffer, toScreenshot } from "./internal";
+import { invoke, invokeBytes } from "./invoke";
+import { INVOKE_BYTES_METHOD_NAMES, INVOKE_METHOD_NAMES } from "./methodNames";
 import type {
   MunimMetalkit as MunimMetalkitSpec,
   NativeBuffer,
-  NativeComputeBatchResult,
   NativeComputeDispatchResult,
-  NativeComputeStep,
   NativeDeviceInfo,
   NativeMetalCapabilities,
   NativePerformanceInfo,
-  NativeRenderPipelineDescriptor,
-  NativeRenderPipelineState,
-  NativeTexture,
-  NativeTextureDescriptor,
 } from "./specs/MunimMetalkit.nitro";
-
-/** Marker used in JSDoc: the method rejects with `ERR_NOT_IMPLEMENTED` on every platform. */
-type NotImplemented<T> = Promise<T>;
 
 /** A subscription returned by `addListener`. */
 export type MunimMetalkitSubscription = { remove(): void };
@@ -83,20 +26,20 @@ export declare class MunimMetalkitModule {
 
   // Events: the module emits none (kept for compatibility with 2.x)
 
-  addListener<EventName extends keyof MunimMetalkitModuleEvents>(
+  addListener<EventName extends keyof T.MunimMetalkitModuleEvents>(
     eventName: EventName,
-    listener: MunimMetalkitModuleEvents[EventName],
+    listener: T.MunimMetalkitModuleEvents[EventName],
   ): MunimMetalkitSubscription;
-  removeListener<EventName extends keyof MunimMetalkitModuleEvents>(
+  removeListener<EventName extends keyof T.MunimMetalkitModuleEvents>(
     eventName: EventName,
-    listener: MunimMetalkitModuleEvents[EventName],
+    listener: T.MunimMetalkitModuleEvents[EventName],
   ): void;
-  removeAllListeners(eventName: keyof MunimMetalkitModuleEvents): void;
-  emit<EventName extends keyof MunimMetalkitModuleEvents>(
+  removeAllListeners(eventName: keyof T.MunimMetalkitModuleEvents): void;
+  emit<EventName extends keyof T.MunimMetalkitModuleEvents>(
     eventName: EventName,
     ...args: never[]
   ): void;
-  listenerCount<EventName extends keyof MunimMetalkitModuleEvents>(
+  listenerCount<EventName extends keyof T.MunimMetalkitModuleEvents>(
     eventName: EventName,
   ): number;
 
@@ -104,53 +47,60 @@ export declare class MunimMetalkitModule {
 
   /** True on iOS devices/simulators with a Metal GPU. Always false on Android and web. */
   isMetalAvailable(): boolean;
-  getDeviceInfo(): Promise<DeviceInfo>;
+  getDeviceInfo(): Promise<T.DeviceInfo>;
   /**
    * Reports Metal 4 support (MTL4 command queue and compiler, `MTLTensor`), residency sets and the
    * Apple GPU family. Never rejects on iOS for missing features; they are reported as `false`.
    */
-  getMetalCapabilities(): Promise<MetalCapabilities>;
+  getMetalCapabilities(): Promise<T.MetalCapabilities>;
 
   // Textures
 
-  createTexture(descriptor: TextureDescriptor): Promise<Texture>;
+  createTexture(descriptor: T.TextureDescriptor): Promise<T.Texture>;
+  /** Another view of a texture's memory: a mip level, slice, format or channel order. */
+  createTextureView(descriptor: G.TextureViewDescriptor): Promise<T.Texture>;
   /** Loads an image from a `file://` or `http(s)://` URL. */
   loadTextureFromURL(
     url: string,
-    options?: TextureLoadOptions,
-  ): Promise<Texture>;
+    options?: T.TextureLoadOptions,
+  ): Promise<T.Texture>;
   /** Decodes encoded image bytes (PNG, JPEG, ...). */
   loadTextureFromData(
-    data: BinaryData,
-    options?: TextureLoadOptions,
-  ): Promise<Texture>;
+    data: T.BinaryData,
+    options?: T.TextureLoadOptions,
+  ): Promise<T.Texture>;
+  /** Writes a texture (8-bit RGBA/BGRA or RGBA16Float) as a PNG, e.g. an offscreen render. */
+  exportTexture(
+    textureId: string,
+    options?: T.ScreenshotOptions,
+  ): Promise<T.Screenshot>;
   /** Uploads tightly packed texels (or `options.bytesPerRow`-strided rows) into a region. */
   updateTexture(
     textureId: string,
-    data: BinaryData,
-    region?: TextureRegion,
-    options?: TextureTransferOptions,
+    data: T.BinaryData,
+    region?: T.TextureRegion,
+    options?: T.TextureTransferOptions,
   ): Promise<void>;
   /** Reads texels back. Works for Shared and Private textures. */
   readTexture(
     textureId: string,
-    region?: TextureRegion,
-    options?: TextureTransferOptions,
+    region?: T.TextureRegion,
+    options?: T.TextureTransferOptions,
   ): Promise<ArrayBuffer>;
   generateMipmaps(textureId: string): Promise<void>;
   releaseTexture(textureId: string): Promise<void>;
 
   // Buffers
 
-  createBuffer(descriptor: BufferDescriptor): Promise<Buffer>;
+  createBuffer(descriptor: T.BufferDescriptor): Promise<T.Buffer>;
   /** `data` must not be empty. */
   createBufferWithData(
-    data: BinaryData,
-    options?: BufferDescriptor["options"],
-  ): Promise<Buffer>;
+    data: T.BinaryData,
+    options?: T.BufferDescriptor["options"],
+  ): Promise<T.Buffer>;
   updateBuffer(
     bufferId: string,
-    data: BinaryData,
+    data: T.BinaryData,
     offset?: number,
   ): Promise<void>;
   /** Copies the buffer's contents into a new ArrayBuffer (works for Shared and Private buffers). */
@@ -167,20 +117,70 @@ export declare class MunimMetalkitModule {
   mapBuffer(bufferId: string): ArrayBuffer;
   releaseBuffer(bufferId: string): Promise<void>;
 
+  // Samplers, depth-stencil states, heaps, argument buffers, events
+
+  createSamplerState(descriptor: G.SamplerDescriptor): Promise<{ id: string }>;
+  releaseSamplerState(samplerId: string): Promise<void>;
+  createDepthStencilState(
+    descriptor: G.DepthStencilDescriptor,
+  ): Promise<{ id: string }>;
+  releaseDepthStencilState(depthStencilStateId: string): Promise<void>;
+  /**
+   * Allocates memory that textures and buffers can be placed in (`heapId` in their descriptors),
+   * which makes creating them cheap. Releasing them returns their room to the heap.
+   */
+  createHeap(descriptor: G.HeapDescriptor): Promise<G.Heap>;
+  getHeapInfo(heapId: string): Promise<G.Heap>;
+  releaseHeap(heapId: string): Promise<void>;
+  /**
+   * Writes GPU addresses and resource ids into a buffer that a shader reads as a struct of pointers,
+   * textures, samplers and acceleration structures (Metal 3 argument buffers, tier 2). Bind the
+   * buffer like any other; the resources it points to are made resident for you.
+   */
+  createArgumentBuffer(entries: G.ArgumentBufferEntry[]): Promise<T.Buffer>;
+  /** A counter that orders GPU submissions among themselves and with JavaScript. */
+  createSharedEvent(initialValue?: number): Promise<{ id: string }>;
+  getSharedEventValue(eventId: string): Promise<number>;
+  /** Sets the value from the CPU, releasing GPU work that waits for it. Values only increase. */
+  signalSharedEvent(eventId: string, value: number): Promise<void>;
+  /** Resolves with true once the event reaches `value`, or with false after `timeoutMs`. */
+  waitForSharedEvent(
+    eventId: string,
+    value: number,
+    timeoutMs?: number,
+  ): Promise<boolean>;
+  releaseSharedEvent(eventId: string): Promise<void>;
+
   // Shaders and pipelines
 
   /**
    * Compiles Metal Shading Language source and returns a library id. Compiler errors reject with
    * `ERR_SHADER_COMPILATION` and include the compiler log.
    */
-  createShaderLibrary(source: string): Promise<string>;
+  createShaderLibrary(
+    source: string,
+    options?: G.ShaderLibraryOptions,
+  ): Promise<string>;
+  /** Loads the bytes of a `.metallib`. */
+  createShaderLibraryFromData(data: T.BinaryData): Promise<string>;
+  /**
+   * Loads a `.metallib` or `.mtlpackage` from a `file://` URL, or the app's default library (its
+   * compiled `.metal` files) without one.
+   */
+  loadShaderLibrary(url?: string): Promise<string>;
+  /** The `[[function_constant(n)]]` values a function reads. */
+  getFunctionConstants(
+    libraryId: string,
+    functionName: string,
+  ): Promise<G.FunctionConstantInfo[]>;
   getShaderLibraryFunctionNames(libraryId: string): Promise<string[]>;
   releaseShaderLibrary(libraryId: string): Promise<void>;
   /** Builds a compute pipeline from a `kernel` function in a library. */
   createComputePipelineState(
     libraryId: string,
     functionName: string,
-  ): Promise<ComputePipelineState>;
+    options?: G.ComputePipelineOptions,
+  ): Promise<T.ComputePipelineState>;
   releaseComputePipelineState(pipelineId: string): Promise<void>;
   /**
    * Encodes one compute dispatch, waits for it to finish, and reports its GPU time.
@@ -189,23 +189,138 @@ export declare class MunimMetalkitModule {
   dispatchCompute(
     pipelineId: string,
     buffers: string[],
-    threadgroups: ThreadSize,
-    options?: DispatchComputeOptions,
-  ): Promise<ComputeDispatchResult>;
+    threadgroups: T.ThreadSize,
+    options?: T.DispatchComputeOptions,
+  ): Promise<T.ComputeDispatchResult>;
   /**
    * Encodes several dispatches (each step `repeatCount` times) into one command buffer, runs them
    * in order and resolves once. Use it instead of awaiting `dispatchCompute` in a loop: one native
    * call and one GPU submission for the whole sequence.
    */
-  dispatchComputeBatch(steps: ComputeStep[]): Promise<ComputeBatchResult>;
+  dispatchComputeBatch(steps: T.ComputeStep[]): Promise<T.ComputeBatchResult>;
   /**
-   * Builds (and validates) a render pipeline from vertex + fragment functions. Draw with it by
-   * passing its `id` to `<MunimMetalkitView renderPipelineId>`.
+   * Builds (and validates) a render pipeline from vertex + fragment functions, or from object, mesh
+   * and fragment functions. Draw with it offscreen (`renderPass`, `submitPasses`) or by passing its
+   * `id` to `<MunimMetalkitView renderPipelineId>`.
    */
   createRenderPipelineState(
-    descriptor: ShaderDescriptor,
-  ): Promise<RenderPipelineState>;
+    descriptor: T.ShaderDescriptor,
+  ): Promise<T.RenderPipelineState>;
   releaseRenderPipelineState(pipelineId: string): Promise<void>;
+  /**
+   * A cache of compiled pipelines. Pipelines created with its id are looked up in it and added to
+   * it; `serializeBinaryArchive` saves it for the next launch. `fileName` is a file in the caches
+   * directory. Rejects with `ERR_UNSUPPORTED` when the file comes from another OS version or GPU:
+   * create an empty archive then.
+   */
+  createBinaryArchive(fileName?: string): Promise<G.BinaryArchive>;
+  /** Writes the archive to the caches directory and resolves with its `file://` URL. */
+  serializeBinaryArchive(archiveId: string, fileName: string): Promise<string>;
+  releaseBinaryArchive(archiveId: string): Promise<void>;
+
+  // Passes
+
+  /**
+   * Encodes render, compute, blit, MetalFX and image filter passes into one command buffer, runs
+   * them in order and resolves when the GPU is done. Every id and range is checked before anything
+   * is encoded.
+   */
+  submitPasses(
+    passes: G.GPUPass[],
+    options?: G.SubmitOptions,
+  ): Promise<G.SubmitResult>;
+  /** `submitPasses` with one render pass: draw into textures, without a view. */
+  renderPass(
+    pass: Omit<G.RenderPass, "type">,
+    options?: G.SubmitOptions,
+  ): Promise<G.SubmitResult>;
+  /** `submitPasses` with one blit pass: GPU copies, fills and mipmaps. */
+  blit(
+    operations: G.BlitOperation[],
+    options?: G.SubmitOptions,
+  ): Promise<G.SubmitResult>;
+  /** `submitPasses` with one Metal Performance Shaders image filter. */
+  applyImageFilter(
+    filter: G.ImageFilter,
+    options?: G.SubmitOptions,
+  ): Promise<G.SubmitResult>;
+  /** `submitPasses` with one MetalFX effect. */
+  applyMetalFXEffect(
+    inputs: G.MetalFXInputs,
+    options?: G.SubmitOptions,
+  ): Promise<G.SubmitResult>;
+  /**
+   * Records compute or draw commands once so that a pass can replay them
+   * (`indirectCommandBufferId`) without encoding, or so that a kernel can write them.
+   */
+  createIndirectCommandBuffer(
+    descriptor: G.IndirectCommandBufferDescriptor,
+  ): Promise<{ id: string }>;
+  releaseIndirectCommandBuffer(indirectCommandBufferId: string): Promise<void>;
+
+  // Ray tracing
+
+  /**
+   * Builds a structure that rays can be traced against, from triangles or bounding boxes, or from
+   * instances of such structures. Bind its id in `buffers` and trace it in a shader with
+   * `intersector` or `intersection_query`. Needs `getMetalCapabilities().raytracing`.
+   */
+  createAccelerationStructure(
+    descriptor: G.AccelerationStructureDescriptor,
+  ): Promise<G.AccelerationStructure>;
+  /** Updates a `refittable` structure after its vertices or instance transforms changed. */
+  refitAccelerationStructure(
+    accelerationStructureId: string,
+    descriptor: G.AccelerationStructureDescriptor,
+  ): Promise<void>;
+  releaseAccelerationStructure(accelerationStructureId: string): Promise<void>;
+
+  // MetalFX
+
+  /**
+   * Creates a MetalFX scaler or frame interpolator to use with `applyMetalFXEffect` or a
+   * `"metalFX"` pass. Temporal effects keep history: use one per image stream.
+   */
+  createMetalFXEffect(
+    descriptor: G.MetalFXEffectDescriptor,
+  ): Promise<{ id: string }>;
+  releaseMetalFXEffect(effectId: string): Promise<void>;
+
+  // Metal 4 (iOS 26, A14 / M1 and newer; ERR_UNSUPPORTED elsewhere and in the Simulator)
+
+  createTensor(descriptor: G.TensorDescriptor): Promise<G.Tensor>;
+  /** Writes tightly packed elements into the tensor or a slice of it. */
+  updateTensor(
+    tensorId: string,
+    data: T.BinaryData,
+    slice?: G.TensorSlice,
+  ): Promise<void>;
+  /** Reads the tensor, or a slice of it, tightly packed. */
+  readTensor(tensorId: string, slice?: G.TensorSlice): Promise<ArrayBuffer>;
+  releaseTensor(tensorId: string): Promise<void>;
+  /** Builds a network from an `.mtlpackage` library for `dispatchMetal4`. */
+  createMachineLearningPipelineState(
+    descriptor: G.MachineLearningPipelineDescriptor,
+  ): Promise<G.MachineLearningPipelineState>;
+  releaseMachineLearningPipelineState(pipelineId: string): Promise<void>;
+  /**
+   * Runs compute kernels and networks in order on an `MTL4CommandQueue`. This is the only way to
+   * bind tensors.
+   */
+  dispatchMetal4(steps: G.Metal4Step[]): Promise<T.ComputeBatchResult>;
+
+  // Metal Performance Shaders
+
+  getImageStatistics(textureId: string): Promise<G.ImageStatistics>;
+  getImageHistogram(
+    textureId: string,
+    options?: G.HistogramOptions,
+  ): Promise<G.ImageHistogram>;
+  multiplyMatrices(descriptor: G.MatrixMultiplication): Promise<G.GPUTimes>;
+  /** Rejects with `ERR_INVALID_ARGUMENT` when the matrix is singular. */
+  solveLinearSystem(descriptor: G.LinearSystem): Promise<G.GPUTimes>;
+  /** Fast Fourier transform. iOS 17 and newer. */
+  fourierTransform(descriptor: G.FourierTransform): Promise<G.GPUTimes>;
 
   // View control: applies to every mounted MunimMetalkitView
 
@@ -230,216 +345,182 @@ export declare class MunimMetalkitModule {
    * Captures the most recently mounted MunimMetalkitView as a PNG. Prefer the view ref's
    * `takeScreenshot()` when more than one view is mounted.
    */
-  takeScreenshot(options?: ScreenshotOptions): Promise<Screenshot>;
-  getPerformanceInfo(): Promise<PerformanceInfo>;
+  takeScreenshot(options?: T.ScreenshotOptions): Promise<T.Screenshot>;
+  getPerformanceInfo(): Promise<T.PerformanceInfo>;
 
-  // Mesh management: not implemented
+  // Meshes
 
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  createMesh(descriptor: MeshDescriptor): NotImplemented<Mesh>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  loadMeshFromURL(url: string): NotImplemented<Mesh>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+  createMesh(descriptor: T.MeshDescriptor): Promise<T.Mesh>;
+  /**
+   * Loads every mesh of an OBJ, PLY, STL or USD (usdz, usdc, usda) file as one mesh, with normals
+   * and a submesh per material.
+   */
+  loadMeshFromURL(url: string): Promise<T.Mesh>;
   loadMeshFromData(
-    data: BinaryData,
-    format: "obj" | "ply" | "stl",
-  ): NotImplemented<Mesh>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    data: T.BinaryData,
+    format: "obj" | "ply" | "stl" | "usdz" | "usdc" | "usda",
+  ): Promise<T.Mesh>;
   updateMesh(
     meshId: string,
-    descriptor: Partial<MeshDescriptor>,
-  ): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  releaseMesh(meshId: string): NotImplemented<void>;
+    descriptor: Partial<T.MeshDescriptor>,
+  ): Promise<void>;
+  /** Also releases the buffers of a loaded mesh. */
+  releaseMesh(meshId: string): Promise<void>;
 
-  // Animation management: not implemented
+  // Animations: native clocks that can write into a buffer every frame
 
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  createAnimation(descriptor: AnimationDescriptor): NotImplemented<Animation>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  startAnimation(animationId: string): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  pauseAnimation(animationId: string): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  stopAnimation(animationId: string): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setAnimationTime(animationId: string, time: number): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  releaseAnimation(animationId: string): NotImplemented<void>;
+  createAnimation(descriptor: T.AnimationDescriptor): Promise<T.Animation>;
+  /** The animation's current state. */
+  getAnimation(animationId: string): Promise<T.Animation>;
+  /** Starts, resumes after a pause, or plays again after the end. */
+  startAnimation(animationId: string): Promise<void>;
+  pauseAnimation(animationId: string): Promise<void>;
+  /** Stops and goes back to the start. */
+  stopAnimation(animationId: string): Promise<void>;
+  setAnimationTime(animationId: string, time: number): Promise<void>;
+  releaseAnimation(animationId: string): Promise<void>;
 
-  // Scene management: not implemented
+  // Scenes: `setScene`, `updateCamera` and `updateLighting` apply to every mounted view. Prefer the
+  // view's `scene`, `camera` and `lighting` props when views differ. `null` clears.
 
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setScene(scene: SceneDescriptor): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  updateCamera(camera: CameraDescriptor): NotImplemented<void>;
-  /** @experimental Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  updateLighting(lighting: LightingDescriptor): NotImplemented<void>;
+  setScene(scene: T.SceneDescriptor | null): Promise<void>;
+  updateCamera(camera: T.CameraDescriptor | null): Promise<void>;
+  updateLighting(lighting: T.LightingDescriptor | null): Promise<void>;
+  /** Renders a scene into a texture, without a view. */
+  renderScene(descriptor: T.SceneRenderDescriptor): Promise<void>;
 
-  // 2D canvas API: declared since 1.x but never had native code. Every call rejects.
+  // 2D canvas: Core Graphics drawing into the memory of a Metal texture. Calls run in order.
+  // A `style` can be left out after `setLineStyle` / `setBrushStyle` (lines and paths),
+  // `setFillStyle` (shapes) or `setTextStyle`.
 
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+  /** Defaults to `BGRA8Unorm`; also `RGBA8Unorm` and the sRGB variants. Starts transparent. */
   createCanvas2D(
     width: number,
     height: number,
-    pixelFormat?: MTLPixelFormat,
-  ): NotImplemented<Canvas2D>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  clearCanvas2D(
-    canvasId: string,
-    backgroundColor?: Color2D,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    pixelFormat?: T.MTLPixelFormat,
+  ): Promise<T.Canvas2D>;
+  releaseCanvas2D(canvasId: string): Promise<void>;
+  /** Clears the active layer, to transparent or to a color. */
+  clearCanvas2D(canvasId: string, backgroundColor?: T.Color2D): Promise<void>;
   drawLine2D(
     canvasId: string,
-    start: Point2D,
-    end: Point2D,
-    style: LineStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    start: T.Point2D,
+    end: T.Point2D,
+    style?: T.LineStyle | T.BrushStyle,
+  ): Promise<void>;
+  /** Fills with a `FillStyle`, strokes with a `LineStyle`. */
   drawRectangle2D(
     canvasId: string,
-    rect: Rectangle2D,
-    style: FillStyle | LineStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    rect: T.Rectangle2D,
+    style?: T.FillStyle | T.LineStyle,
+  ): Promise<void>;
   drawCircle2D(
     canvasId: string,
-    circle: Circle2D,
-    style: FillStyle | LineStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    circle: T.Circle2D,
+    style?: T.FillStyle | T.LineStyle,
+  ): Promise<void>;
   drawEllipse2D(
     canvasId: string,
-    ellipse: Ellipse2D,
-    style: FillStyle | LineStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    ellipse: T.Ellipse2D,
+    style?: T.FillStyle | T.LineStyle,
+  ): Promise<void>;
   drawPath2D(
     canvasId: string,
-    path: Path2D,
-    style: LineStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    path: T.Path2D,
+    style?: T.LineStyle | T.BrushStyle | T.FillStyle,
+  ): Promise<void>;
+  /** `position` is where the alignment and the baseline meet. Line breaks start new lines. */
   drawText2D(
     canvasId: string,
     text: string,
-    position: Point2D,
-    style: TextStyle,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    position: T.Point2D,
+    style?: T.TextStyle,
+  ): Promise<void>;
   measureText2D(
     text: string,
-    style: TextStyle,
-  ): NotImplemented<{ width: number; height: number }>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    style?: T.TextStyle,
+  ): Promise<{ width: number; height: number }>;
+  /** Draws (a part of) an 8-bit RGBA/BGRA or RGBA16Float texture. */
   drawImage2D(
     canvasId: string,
     imageTextureId: string,
-    destination: Rectangle2D,
-    source?: Rectangle2D,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    destination: T.Rectangle2D,
+    source?: T.Rectangle2D,
+  ): Promise<void>;
+  /** Draws another canvas onto the active layer. */
   compositeCanvas2D(
     canvasId: string,
     sourceCanvasId: string,
-    operation: string,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  saveCanvas2D(canvasId: string): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  restoreCanvas2D(canvasId: string): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  translateCanvas2D(
-    canvasId: string,
-    x: number,
-    y: number,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  rotateCanvas2D(canvasId: string, angle: number): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  scaleCanvas2D(canvasId: string, x: number, y: number): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setTransformCanvas2D(
-    canvasId: string,
-    matrix: number[],
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  createDrawingLayer(
-    canvasId: string,
-    name: string,
-  ): NotImplemented<DrawingLayer>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  deleteDrawingLayer(canvasId: string, layerId: string): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setActiveLayer(canvasId: string, layerId: string): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    operation?: T.CompositeOperation2D,
+  ): Promise<void>;
+  /** Saves the transform and the styles. */
+  saveCanvas2D(canvasId: string): Promise<void>;
+  restoreCanvas2D(canvasId: string): Promise<void>;
+  translateCanvas2D(canvasId: string, x: number, y: number): Promise<void>;
+  /** Radians, clockwise. */
+  rotateCanvas2D(canvasId: string, angle: number): Promise<void>;
+  scaleCanvas2D(canvasId: string, x: number, y: number): Promise<void>;
+  /** `[a, b, c, d, tx, ty]`, replacing the current transform. */
+  setTransformCanvas2D(canvasId: string, matrix: number[]): Promise<void>;
+  /** Adds a transparent layer on top. Drawing goes to the active layer. */
+  createDrawingLayer(canvasId: string, name: string): Promise<T.DrawingLayer>;
+  /** Bottom to top. The first one, "Background", exists from the start. */
+  getDrawingLayers(canvasId: string): Promise<T.DrawingLayer[]>;
+  deleteDrawingLayer(canvasId: string, layerId: string): Promise<void>;
+  setActiveLayer(canvasId: string, layerId: string): Promise<void>;
   setLayerOpacity(
     canvasId: string,
     layerId: string,
     opacity: number,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+  ): Promise<void>;
   setLayerBlendMode(
     canvasId: string,
     layerId: string,
-    blendMode: string,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  toggleLayerVisibility(
-    canvasId: string,
-    layerId: string,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setBrushStyle(canvasId: string, style: BrushStyle): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setLineStyle(canvasId: string, style: LineStyle): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setFillStyle(canvasId: string, style: FillStyle): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setTextStyle(canvasId: string, style: TextStyle): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    blendMode: T.CompositeOperation2D,
+  ): Promise<void>;
+  toggleLayerVisibility(canvasId: string, layerId: string): Promise<void>;
+  /** Style of lines and paths drawn without one (replaces `setLineStyle`). */
+  setBrushStyle(canvasId: string, style: T.BrushStyle): Promise<void>;
+  /** Style of lines and paths drawn without one (replaces `setBrushStyle`). */
+  setLineStyle(canvasId: string, style: T.LineStyle): Promise<void>;
+  setFillStyle(canvasId: string, style: T.FillStyle): Promise<void>;
+  setTextStyle(canvasId: string, style: T.TextStyle): Promise<void>;
+  /**
+   * Scales the contents to a new size. The texture keeps its id but is a new object: a view that
+   * shows it picks it up when its props next change.
+   */
   resizeCanvas2D(
     canvasId: string,
     width: number,
     height: number,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  cropCanvas2D(canvasId: string, rect: Rectangle2D): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+  ): Promise<void>;
+  cropCanvas2D(canvasId: string, rect: T.Rectangle2D): Promise<void>;
   flipCanvas2D(
     canvasId: string,
     horizontal: boolean,
     vertical: boolean,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+  ): Promise<void>;
+  /** `webp` rejects with `ERR_UNSUPPORTED` on systems that cannot write it. */
   exportCanvas2D(
     canvasId: string,
-    format: "png" | "jpg" | "webp",
-  ): NotImplemented<ArrayBuffer>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    format?: "png" | "jpg" | "webp" | "heic",
+  ): Promise<ArrayBuffer>;
+  /** Decodes an image file and draws it at its size. `position` defaults to the top-left corner. */
   importImageToCanvas2D(
     canvasId: string,
-    imageData: BinaryData,
-    position: Point2D,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  getCanvas2DPixel(
-    canvasId: string,
-    x: number,
-    y: number,
-  ): NotImplemented<Color2D>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
+    imageData: T.BinaryData,
+    position?: T.Point2D,
+  ): Promise<void>;
+  getCanvas2DPixel(canvasId: string, x: number, y: number): Promise<T.Color2D>;
   setCanvas2DPixel(
     canvasId: string,
     x: number,
     y: number,
-    color: Color2D,
-  ): NotImplemented<void>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  getCanvas2DData(canvasId: string): NotImplemented<ArrayBuffer>;
-  /** @deprecated Not implemented: rejects with `ERR_NOT_IMPLEMENTED`. */
-  setCanvas2DData(canvasId: string, data: BinaryData): NotImplemented<void>;
+    color: T.Color2D,
+  ): Promise<void>;
+  /** All pixels: packed rows in the canvas' pixel format, colors premultiplied. */
+  getCanvas2DData(canvasId: string): Promise<ArrayBuffer>;
+  setCanvas2DData(canvasId: string, data: T.BinaryData): Promise<void>;
 }
 
 const native =
@@ -449,7 +530,7 @@ function nullable<T>(value: T | undefined): T | null {
   return value === undefined ? null : value;
 }
 
-function toDeviceInfo(info: NativeDeviceInfo): DeviceInfo {
+function toDeviceInfo(info: NativeDeviceInfo): T.DeviceInfo {
   const { width, height, depth } = info.maxThreadsPerThreadgroup;
   return {
     name: info.name,
@@ -463,8 +544,8 @@ function toDeviceInfo(info: NativeDeviceInfo): DeviceInfo {
   };
 }
 
-function toCapabilities(caps: NativeMetalCapabilities): MetalCapabilities {
-  const result: MetalCapabilities = {
+function toCapabilities(caps: NativeMetalCapabilities): T.MetalCapabilities {
+  const result: T.MetalCapabilities = {
     osVersion: caps.osVersion,
     compiledWithMetal4SDK: caps.compiledWithMetal4SDK,
     appleGPUFamily: nullable(caps.appleGPUFamily),
@@ -480,6 +561,11 @@ function toCapabilities(caps: NativeMetalCapabilities): MetalCapabilities {
     metalFXFrameInterpolation: caps.metalFXFrameInterpolation,
     meshShaders: caps.meshShaders,
     nonUniformThreadgroups: caps.nonUniformThreadgroups,
+    metalFXDenoisedScaling: caps.metalFXDenoisedScaling,
+    argumentBuffers: caps.argumentBuffers,
+    gpuTimestamps: caps.gpuTimestamps,
+    performanceShaders: caps.performanceShaders,
+    bcTextureCompression: caps.bcTextureCompression,
   };
   if (caps.unsupportedReason !== undefined) {
     result.unsupportedReason = caps.unsupportedReason;
@@ -487,24 +573,16 @@ function toCapabilities(caps: NativeMetalCapabilities): MetalCapabilities {
   return result;
 }
 
-function toTexture(texture: NativeTexture): Texture {
-  return {
-    ...texture,
-    pixelFormat: texture.pixelFormat as MTLPixelFormat,
-    storageMode: texture.storageMode as Texture["storageMode"],
-  };
-}
-
-function toBuffer(buffer: NativeBuffer): Buffer {
+function toBuffer(buffer: NativeBuffer): T.Buffer {
   return {
     ...buffer,
-    storageMode: buffer.storageMode as Buffer["storageMode"],
+    storageMode: buffer.storageMode as T.Buffer["storageMode"],
   };
 }
 
 function toDispatchResult(
   result: NativeComputeDispatchResult,
-): ComputeDispatchResult {
+): T.ComputeDispatchResult {
   return {
     gpuTimeMs: nullable(result.gpuTimeMs),
     cpuTimeMs: result.cpuTimeMs,
@@ -513,40 +591,8 @@ function toDispatchResult(
   };
 }
 
-function toBatchResult(result: NativeComputeBatchResult): ComputeBatchResult {
-  return {
-    gpuTimeMs: nullable(result.gpuTimeMs),
-    cpuTimeMs: result.cpuTimeMs,
-    dispatchCount: result.dispatchCount,
-  };
-}
-
-function toComputeStep(step: ComputeStep): NativeComputeStep {
-  return {
-    pipelineId: step.pipelineId,
-    buffers: step.buffers,
-    textures: step.textures,
-    threadgroups: step.threadgroups,
-    threads: step.threads,
-    threadsPerThreadgroup: step.threadsPerThreadgroup,
-    repeatCount: step.repeatCount,
-  };
-}
-
-function toRenderPipeline(
-  state: NativeRenderPipelineState,
-): RenderPipelineState {
-  return {
-    ...state,
-    colorAttachments: state.colorAttachments.map((attachment) => ({
-      pixelFormat: attachment.pixelFormat as MTLPixelFormat,
-      isBlendingEnabled: attachment.isBlendingEnabled,
-    })),
-  };
-}
-
-function toPerformanceInfo(info: NativePerformanceInfo): PerformanceInfo {
-  const result: PerformanceInfo = {
+function toPerformanceInfo(info: NativePerformanceInfo): T.PerformanceInfo {
+  const result: T.PerformanceInfo = {
     frameTime: info.stats.frameTime,
     fps: info.stats.fps,
     gpuFrameTime: nullable(info.stats.gpuFrameTime),
@@ -566,73 +612,28 @@ function toPerformanceInfo(info: NativePerformanceInfo): PerformanceInfo {
   return result;
 }
 
-/** `usage` accepts one usage or a list; native code always takes a list. */
-function toTextureDescriptor(
-  descriptor: TextureDescriptor,
-): NativeTextureDescriptor {
-  const { usage } = descriptor;
-  return {
-    ...descriptor,
-    usage:
-      usage === undefined || usage === null
-        ? undefined
-        : Array.isArray(usage)
-          ? usage
-          : [usage],
-  };
-}
+type Arguments = readonly unknown[];
 
-function toRenderPipelineDescriptor(
-  descriptor: ShaderDescriptor,
-): NativeRenderPipelineDescriptor {
-  return {
-    libraryId: descriptor.libraryId,
-    vertexFunction: descriptor.vertexFunction,
-    fragmentFunction: descriptor.fragmentFunction,
-    colorAttachments: descriptor.colorAttachments?.map((attachment) => ({
-      pixelFormat: attachment.pixelFormat,
-      isBlendingEnabled: attachment.isBlendingEnabled,
-      rgbBlendOperation: attachment.rgbBlendOperation,
-      alphaBlendOperation: attachment.alphaBlendOperation,
-      sourceRGBBlendFactor: attachment.sourceRGBBlendFactor,
-      sourceAlphaBlendFactor: attachment.sourceAlphaBlendFactor,
-      destinationRGBBlendFactor: attachment.destinationRGBBlendFactor,
-      destinationAlphaBlendFactor: attachment.destinationAlphaBlendFactor,
-    })),
-    depthAttachmentPixelFormat: descriptor.depthAttachmentPixelFormat,
-    stencilAttachmentPixelFormat: descriptor.stencilAttachmentPixelFormat,
-    sampleCount: descriptor.sampleCount,
-    alphaToCoverageEnabled: descriptor.alphaToCoverageEnabled,
-    alphaToOneEnabled: descriptor.alphaToOneEnabled,
-    rasterizationEnabled: descriptor.rasterizationEnabled,
-  };
-}
+// The public arguments are the native ones, so these methods need no code of their own.
+const invokeMethods = Object.fromEntries([
+  ...INVOKE_METHOD_NAMES.map((name) => [
+    name,
+    (...args: Arguments) => call(() => invoke(native, name, args)),
+  ]),
+  ...INVOKE_BYTES_METHOD_NAMES.map((name) => [
+    name,
+    (...args: Arguments) => call(() => invokeBytes(native, name, args)),
+  ]),
+]);
 
-/**
- * APIs declared since 1.x without native code. They reject exactly as the native module always
- * did: ERR_NOT_IMPLEMENTED on iOS, ERR_METAL_UNAVAILABLE on Android.
- */
-function notImplemented(name: string) {
-  return () =>
-    Promise.reject(
-      Platform.OS === "ios"
-        ? makeError(
-            "ERR_NOT_IMPLEMENTED",
-            `munim-metalkit: ${name}() is not implemented. See the "What works" table in the README.`,
-          )
-        : makeError(
-            "ERR_METAL_UNAVAILABLE",
-            `munim-metalkit: ${name}() is unavailable on Android. Metal is only available on iOS.`,
-          ),
-    );
+function submit(pass: G.GPUPass, options?: G.SubmitOptions) {
+  return call(() =>
+    invoke<G.SubmitResult>(native, "submitPasses", [[pass], options]),
+  );
 }
-
-const notImplementedMethods = Object.fromEntries(
-  NOT_IMPLEMENTED_METHOD_NAMES.map((name) => [name, notImplemented(name)]),
-);
 
 const MunimMetalkit = {
-  ...notImplementedMethods,
+  ...invokeMethods,
 
   PI: Math.PI,
 
@@ -648,45 +649,33 @@ const MunimMetalkit = {
   getMetalCapabilities: () =>
     call(async () => toCapabilities(await native.getMetalCapabilities())),
 
-  createTexture: (descriptor: TextureDescriptor) =>
-    call(async () =>
-      toTexture(await native.createTexture(toTextureDescriptor(descriptor))),
-    ),
-  loadTextureFromURL: (url: string, options?: TextureLoadOptions) =>
-    call(async () => toTexture(await native.loadTextureFromURL(url, options))),
-  loadTextureFromData: (data: BinaryData, options?: TextureLoadOptions) =>
-    call(async () =>
-      toTexture(await native.loadTextureFromData(toArrayBuffer(data), options)),
-    ),
   updateTexture: (
     textureId: string,
-    data: BinaryData,
-    region?: TextureRegion,
-    options?: TextureTransferOptions,
+    data: T.BinaryData,
+    region?: T.TextureRegion,
+    options?: T.TextureTransferOptions,
   ) =>
     call(() =>
       native.updateTexture(textureId, toArrayBuffer(data), region, options),
     ),
   readTexture: (
     textureId: string,
-    region?: TextureRegion,
-    options?: TextureTransferOptions,
+    region?: T.TextureRegion,
+    options?: T.TextureTransferOptions,
   ) => call(() => native.readTexture(textureId, region, options)),
   generateMipmaps: (textureId: string) =>
     call(() => native.generateMipmaps(textureId)),
   releaseTexture: (textureId: string) =>
     call(() => native.releaseTexture(textureId)),
 
-  createBuffer: (descriptor: BufferDescriptor) =>
-    call(async () => toBuffer(await native.createBuffer(descriptor))),
   createBufferWithData: (
-    data: BinaryData,
-    options?: BufferDescriptor["options"],
+    data: T.BinaryData,
+    options?: T.BufferDescriptor["options"],
   ) =>
     call(async () =>
       toBuffer(await native.createBufferWithData(toArrayBuffer(data), options)),
     ),
-  updateBuffer: (bufferId: string, data: BinaryData, offset?: number) =>
+  updateBuffer: (bufferId: string, data: T.BinaryData, offset?: number) =>
     call(() => native.updateBuffer(bufferId, toArrayBuffer(data), offset)),
   getBufferContents: (bufferId: string) =>
     call(() => native.getBufferContents(bufferId)),
@@ -694,23 +683,19 @@ const MunimMetalkit = {
   releaseBuffer: (bufferId: string) =>
     call(() => native.releaseBuffer(bufferId)),
 
-  createShaderLibrary: (source: string) =>
-    call(() => native.createShaderLibrary(source)),
   getShaderLibraryFunctionNames: (libraryId: string) =>
     call(async () => [
       ...(await native.getShaderLibraryFunctionNames(libraryId)),
     ]),
   releaseShaderLibrary: (libraryId: string) =>
     call(() => native.releaseShaderLibrary(libraryId)),
-  createComputePipelineState: (libraryId: string, functionName: string) =>
-    call(() => native.createComputePipelineState(libraryId, functionName)),
   releaseComputePipelineState: (pipelineId: string) =>
     call(() => native.releaseComputePipelineState(pipelineId)),
   dispatchCompute: (
     pipelineId: string,
     buffers: string[],
-    threadgroups: ThreadSize,
-    options?: DispatchComputeOptions,
+    threadgroups: T.ThreadSize,
+    options?: T.DispatchComputeOptions,
   ) =>
     call(async () =>
       toDispatchResult(
@@ -722,22 +707,28 @@ const MunimMetalkit = {
         ),
       ),
     ),
-  dispatchComputeBatch: (steps: ComputeStep[]) =>
-    call(async () =>
-      toBatchResult(
-        await native.dispatchComputeBatch(steps.map(toComputeStep)),
-      ),
-    ),
-  createRenderPipelineState: (descriptor: ShaderDescriptor) =>
-    call(async () =>
-      toRenderPipeline(
-        await native.createRenderPipelineState(
-          toRenderPipelineDescriptor(descriptor),
-        ),
-      ),
-    ),
   releaseRenderPipelineState: (pipelineId: string) =>
     call(() => native.releaseRenderPipelineState(pipelineId)),
+
+  renderPass: (pass: Omit<G.RenderPass, "type">, options?: G.SubmitOptions) =>
+    submit({ ...pass, type: "render" }, options),
+  blit: (operations: G.BlitOperation[], options?: G.SubmitOptions) =>
+    submit({ type: "blit", operations }, options),
+  applyImageFilter: (filter: G.ImageFilter, options?: G.SubmitOptions) =>
+    submit({ ...filter, type: "imageFilter" }, options),
+  applyMetalFXEffect: (inputs: G.MetalFXInputs, options?: G.SubmitOptions) =>
+    submit({ ...inputs, type: "metalFX" }, options),
+  // JSON has no Infinity.
+  createAnimation: (descriptor: T.AnimationDescriptor) =>
+    call(() =>
+      invoke<T.Animation>(native, "createAnimation", [
+        {
+          ...descriptor,
+          repeatCount:
+            descriptor.repeatCount === Infinity ? -1 : descriptor.repeatCount,
+        },
+      ]),
+    ),
 
   startRendering: () => call(() => native.startRendering()),
   stopRendering: () => call(() => native.stopRendering()),
@@ -751,7 +742,7 @@ const MunimMetalkit = {
   setDrawableSize: (width: number, height: number) =>
     call(() => native.setDrawableSize(width, height)),
 
-  takeScreenshot: (options?: ScreenshotOptions) =>
+  takeScreenshot: (options?: T.ScreenshotOptions) =>
     call(async () => toScreenshot(await native.takeScreenshot(options))),
   getPerformanceInfo: () =>
     call(async () => toPerformanceInfo(await native.getPerformanceInfo())),

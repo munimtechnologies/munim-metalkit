@@ -175,59 +175,54 @@ open class HybridMunimMetalkitSpec_cxx {
   }
   
   @inline(__always)
-  public final func createTexture(descriptor: NativeTextureDescriptor) -> bridge.Result_std__shared_ptr_Promise_NativeTexture___ {
+  public final func invoke(name: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
     do {
-      let __result = try self.__implementation.createTexture(descriptor: descriptor)
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeTexture__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeTexture__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeTexture__(__promise)
+      let __result = try self.__implementation.invoke(name: String(name), args: String(args), data: { () -> ArrayBuffer? in
+        if bridge.has_value_std__optional_std__shared_ptr_ArrayBuffer__(data) {
+          let __unwrapped = bridge.get_std__optional_std__shared_ptr_ArrayBuffer__(data)
+          return ArrayBuffer(__unwrapped)
+        } else {
+          return nil
+        }
+      }())
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)
         __result
-          .then({ __result in __promiseHolder.resolve(__result) })
+          .then({ __result in __promiseHolder.resolve(std.string(__result)) })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func loadTextureFromURL(url: std.string, options: bridge.std__optional_NativeTextureLoadOptions_) -> bridge.Result_std__shared_ptr_Promise_NativeTexture___ {
+  public final func invokeBytes(name: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ {
     do {
-      let __result = try self.__implementation.loadTextureFromURL(url: String(url), options: (bridge.has_value_std__optional_NativeTextureLoadOptions_(options) ? bridge.get_std__optional_NativeTextureLoadOptions_(options) : nil))
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeTexture__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeTexture__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeTexture__(__promise)
+      let __result = try self.__implementation.invokeBytes(name: String(name), args: String(args), data: { () -> ArrayBuffer? in
+        if bridge.has_value_std__optional_std__shared_ptr_ArrayBuffer__(data) {
+          let __unwrapped = bridge.get_std__optional_std__shared_ptr_ArrayBuffer__(data)
+          return ArrayBuffer(__unwrapped)
+        } else {
+          return nil
+        }
+      }())
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___(__promise)
         __result
-          .then({ __result in __promiseHolder.resolve(__result) })
+          .then({ __result in __promiseHolder.resolve(__result.getArrayBuffer()) })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
-  public final func loadTextureFromData(data: ArrayBuffer, options: bridge.std__optional_NativeTextureLoadOptions_) -> bridge.Result_std__shared_ptr_Promise_NativeTexture___ {
-    do {
-      let __result = try self.__implementation.loadTextureFromData(data: data, options: (bridge.has_value_std__optional_NativeTextureLoadOptions_(options) ? bridge.get_std__optional_NativeTextureLoadOptions_(options) : nil))
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeTexture__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeTexture__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeTexture__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeTexture___(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(__exceptionPtr)
     }
   }
   
@@ -304,25 +299,6 @@ open class HybridMunimMetalkitSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
-  public final func createBuffer(descriptor: NativeBufferDescriptor) -> bridge.Result_std__shared_ptr_Promise_NativeBuffer___ {
-    do {
-      let __result = try self.__implementation.createBuffer(descriptor: descriptor)
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeBuffer__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeBuffer__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeBuffer__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeBuffer___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeBuffer___(__exceptionPtr)
     }
   }
   
@@ -429,25 +405,6 @@ open class HybridMunimMetalkitSpec_cxx {
   }
   
   @inline(__always)
-  public final func createShaderLibrary(source: std.string) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
-    do {
-      let __result = try self.__implementation.createShaderLibrary(source: String(source))
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(std.string(__result)) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
   public final func getShaderLibraryFunctionNames(libraryId: std.string) -> bridge.Result_std__shared_ptr_Promise_std__vector_std__string____ {
     do {
       let __result = try self.__implementation.getShaderLibraryFunctionNames(libraryId: String(libraryId))
@@ -492,25 +449,6 @@ open class HybridMunimMetalkitSpec_cxx {
   }
   
   @inline(__always)
-  public final func createComputePipelineState(libraryId: std.string, functionName: std.string) -> bridge.Result_std__shared_ptr_Promise_NativeComputePipelineState___ {
-    do {
-      let __result = try self.__implementation.createComputePipelineState(libraryId: String(libraryId), functionName: String(functionName))
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeComputePipelineState__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeComputePipelineState__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeComputePipelineState__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeComputePipelineState___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeComputePipelineState___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
   public final func releaseComputePipelineState(pipelineId: std.string) -> bridge.Result_std__shared_ptr_Promise_void___ {
     do {
       let __result = try self.__implementation.releaseComputePipelineState(pipelineId: String(pipelineId))
@@ -545,44 +483,6 @@ open class HybridMunimMetalkitSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_NativeComputeDispatchResult___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
-  public final func dispatchComputeBatch(steps: bridge.std__vector_NativeComputeStep_) -> bridge.Result_std__shared_ptr_Promise_NativeComputeBatchResult___ {
-    do {
-      let __result = try self.__implementation.dispatchComputeBatch(steps: steps.map({ __item in __item }))
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeComputeBatchResult__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeComputeBatchResult__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeComputeBatchResult__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeComputeBatchResult___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeComputeBatchResult___(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
-  public final func createRenderPipelineState(descriptor: NativeRenderPipelineDescriptor) -> bridge.Result_std__shared_ptr_Promise_NativeRenderPipelineState___ {
-    do {
-      let __result = try self.__implementation.createRenderPipelineState(descriptor: descriptor)
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeRenderPipelineState__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_NativeRenderPipelineState__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeRenderPipelineState__(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeRenderPipelineState___(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_NativeRenderPipelineState___(__exceptionPtr)
     }
   }
   

@@ -24,6 +24,7 @@
 #include <functional>
 #include "NativeFrameStats.hpp"
 #include "NativeErrorEvent.hpp"
+#include "NativeAnimationEvent.hpp"
 #include <memory>
 #include "HybridMunimMetalkitViewSpec.hpp"
 
@@ -60,15 +61,25 @@ namespace margelo::nitro::munimmetalkit::views {
     nitro::ReactProp<std::optional<double>> vertexCount;
     nitro::ReactProp<std::optional<double>> instanceCount;
     nitro::ReactProp<std::optional<std::string>> primitiveType;
+    nitro::ReactProp<std::optional<std::string>> indexBufferId;
+    nitro::ReactProp<std::optional<std::string>> indexType;
+    nitro::ReactProp<std::optional<double>> indexCount;
+    nitro::ReactProp<std::optional<std::string>> cullMode;
+    nitro::ReactProp<std::optional<std::string>> frontFacingWinding;
     nitro::ReactProp<std::optional<std::string>> computePipelineId;
     nitro::ReactProp<std::optional<std::vector<double>>> computeThreads;
     nitro::ReactProp<std::optional<std::vector<std::string>>> buffers;
     nitro::ReactProp<std::optional<std::vector<std::string>>> textures;
+    nitro::ReactProp<std::optional<std::vector<std::string>>> samplers;
     nitro::ReactProp<std::optional<std::string>> uniformBufferId;
     nitro::ReactProp<std::optional<double>> renderScale;
+    nitro::ReactProp<std::optional<std::string>> scene;
+    nitro::ReactProp<std::optional<std::string>> camera;
+    nitro::ReactProp<std::optional<std::string>> lighting;
     nitro::ReactProp<std::optional<std::function<void(const NativeLoadEvent& /* event */)>>> onLoad;
     nitro::ReactProp<std::optional<std::function<void(const NativeFrameStats& /* event */)>>> onRender;
     nitro::ReactProp<std::optional<std::function<void(const NativeErrorEvent& /* event */)>>> onError;
+    nitro::ReactProp<std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>> onAnimationComplete;
     nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridMunimMetalkitViewSpec>& /* ref */)>>> hybridRef;
 
     [[nodiscard]]
@@ -86,15 +97,25 @@ namespace margelo::nitro::munimmetalkit::views {
              vertexCount.hasSameValue(other.vertexCount) &&
              instanceCount.hasSameValue(other.instanceCount) &&
              primitiveType.hasSameValue(other.primitiveType) &&
+             indexBufferId.hasSameValue(other.indexBufferId) &&
+             indexType.hasSameValue(other.indexType) &&
+             indexCount.hasSameValue(other.indexCount) &&
+             cullMode.hasSameValue(other.cullMode) &&
+             frontFacingWinding.hasSameValue(other.frontFacingWinding) &&
              computePipelineId.hasSameValue(other.computePipelineId) &&
              computeThreads.hasSameValue(other.computeThreads) &&
              buffers.hasSameValue(other.buffers) &&
              textures.hasSameValue(other.textures) &&
+             samplers.hasSameValue(other.samplers) &&
              uniformBufferId.hasSameValue(other.uniformBufferId) &&
              renderScale.hasSameValue(other.renderScale) &&
+             scene.hasSameValue(other.scene) &&
+             camera.hasSameValue(other.camera) &&
+             lighting.hasSameValue(other.lighting) &&
              onLoad.hasSameValue(other.onLoad) &&
              onRender.hasSameValue(other.onRender) &&
              onError.hasSameValue(other.onError) &&
+             onAnimationComplete.hasSameValue(other.onAnimationComplete) &&
              hybridRef.hasSameValue(other.hybridRef);
     }
 
@@ -113,15 +134,25 @@ namespace margelo::nitro::munimmetalkit::views {
              vertexCount.isProvided() ||
              instanceCount.isProvided() ||
              primitiveType.isProvided() ||
+             indexBufferId.isProvided() ||
+             indexType.isProvided() ||
+             indexCount.isProvided() ||
+             cullMode.isProvided() ||
+             frontFacingWinding.isProvided() ||
              computePipelineId.isProvided() ||
              computeThreads.isProvided() ||
              buffers.isProvided() ||
              textures.isProvided() ||
+             samplers.isProvided() ||
              uniformBufferId.isProvided() ||
              renderScale.isProvided() ||
+             scene.isProvided() ||
+             camera.isProvided() ||
+             lighting.isProvided() ||
              onLoad.isProvided() ||
              onRender.isProvided() ||
              onError.isProvided() ||
+             onAnimationComplete.isProvided() ||
              hybridRef.isProvided();
     }
 

@@ -21,9 +21,11 @@ import {
   WAVE_SIZE,
   type CustomShaderResources,
 } from "./customShader";
+import { createScene, SCENE_LIGHTING, type SceneResources } from "./sceneDemo";
 import {
   runSelfTest,
   type CustomViewHandle,
+  type SceneViewHandle,
   type SelfTestArtifacts,
   type SelfTestReport,
 } from "./selftest";
@@ -72,6 +74,11 @@ export default function App() {
   const customLoaded = useRef<Deferred | null>(null);
   if (!loaded.current) loaded.current = deferred();
   if (!customLoaded.current) customLoaded.current = deferred();
+  const sceneRef = useRef<MunimMetalkitViewRef>(null);
+  const sceneLoaded = useRef<Deferred | null>(null);
+  if (!sceneLoaded.current) sceneLoaded.current = deferred();
+  /** Animations that ended, as reported by the scene view's `onAnimationComplete`. */
+  const endedAnimations = useRef(new Map<string, boolean>());
 
   const [report, setReport] = useState<SelfTestReport | null>(null);
   const [artifacts, setArtifacts] = useState<SelfTestArtifacts>({});
@@ -81,6 +88,9 @@ export default function App() {
   const [custom, setCustom] = useState<CustomShaderResources | null>(null);
   const [customStatus, setCustomStatus] = useState("setting up");
   const [renderScale, setRenderScale] = useState(1);
+  const [scene, setScene] = useState<SceneResources | null>(null);
+  const [angle, setAngle] = useState(0.6);
+  const [sceneStatus, setSceneStatus] = useState("setting up");
   const [bench, setBench] = useState<BenchmarkResult | null>(null);
   const [benchRunning, setBenchRunning] = useState(false);
 
@@ -110,6 +120,37 @@ export default function App() {
     };
   }, [available]);
 
+  useEffect(() => {
+    if (!available) {
+      setSceneStatus("Metal unavailable");
+      sceneLoaded.current!.resolve();
+      return;
+    }
+    let resources: SceneResources | null = null;
+    let cancelled = false;
+    createScene().then(
+      (created) => {
+        resources = created;
+        if (cancelled) created.release();
+        else setScene(created);
+      },
+      (error) => setSceneStatus(`setup failed: ${String(error)}`),
+    );
+    return () => {
+      cancelled = true;
+      resources?.release();
+    };
+  }, [available]);
+
+  const getSceneView = useCallback(
+    () =>
+      within(sceneLoaded.current!.promise, (): SceneViewHandle | null =>
+        sceneRef.current
+          ? { ref: sceneRef.current, endedAnimations: endedAnimations.current }
+          : null,
+      ),
+    [],
+  );
   const getView = useCallback(
     () => within(loaded.current!.promise, () => viewRef.current),
     [],
@@ -127,14 +168,19 @@ export default function App() {
   const run = useCallback(async () => {
     setRunning(true);
     try {
-      const result = await runSelfTest(getView, setArtifacts, getCustomView);
+      const result = await runSelfTest(
+        getView,
+        setArtifacts,
+        getCustomView,
+        getSceneView,
+      );
       setReport(result);
       console.log(`MUNIM_METALKIT_SELFTEST ${JSON.stringify(result)}`);
       writeFile("munim-metalkit-selftest.json", JSON.stringify(result));
     } finally {
       setRunning(false);
     }
-  }, [getView, getCustomView]);
+  }, [getView, getCustomView, getSceneView]);
 
   const benchmark = useCallback(async () => {
     setBenchRunning(true);
@@ -244,6 +290,46 @@ export default function App() {
           }
           disabled={!custom}
           onPress={() => setRenderScale((s) => (s < 1 ? 1 : 0.5))}
+        />
+
+        <Text style={styles.section}>Scene (mesh, lights, 2D canvas)</Text>
+        <View style={styles.metalFrame}>
+          {scene && (
+            <MunimMetalkitView
+              ref={sceneRef}
+              style={styles.metal}
+              sampleCount={4}
+              scene={scene.scene}
+              camera={{
+                position: {
+                  x: 4.5 * Math.sin(angle),
+                  y: 1.8,
+                  z: 4.5 * Math.cos(angle),
+                },
+                fov: 45,
+              }}
+              lighting={SCENE_LIGHTING}
+              onLoad={() => {
+                setSceneStatus("rendering");
+                sceneLoaded.current!.resolve();
+              }}
+              onAnimationComplete={(e) =>
+                endedAnimations.current.set(
+                  e.nativeEvent.animationId,
+                  e.nativeEvent.completed,
+                )
+              }
+              onError={(e) =>
+                setSceneStatus(`${e.nativeEvent.code}: ${e.nativeEvent.error}`)
+              }
+            />
+          )}
+        </View>
+        <Text style={styles.mono}>{sceneStatus}</Text>
+        <Button
+          title="Turn"
+          disabled={!scene}
+          onPress={() => setAngle((a) => a + 0.4)}
         />
 
         {artifacts.computeSample && (

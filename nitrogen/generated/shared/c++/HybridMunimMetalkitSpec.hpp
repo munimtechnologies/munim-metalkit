@@ -17,36 +17,18 @@
 namespace margelo::nitro::munimmetalkit { struct NativeDeviceInfo; }
 // Forward declaration of `NativeMetalCapabilities` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeMetalCapabilities; }
-// Forward declaration of `NativeTexture` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTexture; }
-// Forward declaration of `NativeTextureDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureDescriptor; }
-// Forward declaration of `NativeTextureLoadOptions` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureLoadOptions; }
 // Forward declaration of `NativeTextureRegion` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureRegion; }
 // Forward declaration of `NativeTextureTransferOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureTransferOptions; }
 // Forward declaration of `NativeBuffer` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeBuffer; }
-// Forward declaration of `NativeBufferDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeBufferDescriptor; }
-// Forward declaration of `NativeComputePipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputePipelineState; }
 // Forward declaration of `NativeComputeDispatchResult` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeComputeDispatchResult; }
 // Forward declaration of `NativeThreadSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 // Forward declaration of `NativeDispatchOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeDispatchOptions; }
-// Forward declaration of `NativeComputeBatchResult` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeBatchResult; }
-// Forward declaration of `NativeComputeStep` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeStep; }
-// Forward declaration of `NativeRenderPipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineState; }
-// Forward declaration of `NativeRenderPipelineDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineDescriptor; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -57,25 +39,16 @@ namespace margelo::nitro::munimmetalkit { struct NativePerformanceInfo; }
 #include "NativeDeviceInfo.hpp"
 #include <NitroModules/Promise.hpp>
 #include "NativeMetalCapabilities.hpp"
-#include "NativeTexture.hpp"
-#include "NativeTextureDescriptor.hpp"
 #include <string>
-#include "NativeTextureLoadOptions.hpp"
-#include <optional>
 #include <NitroModules/ArrayBuffer.hpp>
+#include <optional>
 #include "NativeTextureRegion.hpp"
 #include "NativeTextureTransferOptions.hpp"
 #include "NativeBuffer.hpp"
-#include "NativeBufferDescriptor.hpp"
 #include <vector>
-#include "NativeComputePipelineState.hpp"
 #include "NativeComputeDispatchResult.hpp"
 #include "NativeThreadSize.hpp"
 #include "NativeDispatchOptions.hpp"
-#include "NativeComputeBatchResult.hpp"
-#include "NativeComputeStep.hpp"
-#include "NativeRenderPipelineState.hpp"
-#include "NativeRenderPipelineDescriptor.hpp"
 #include "NativeScreenshot.hpp"
 #include "NativeScreenshotOptions.hpp"
 #include "NativePerformanceInfo.hpp"
@@ -114,27 +87,21 @@ namespace margelo::nitro::munimmetalkit {
       virtual bool isMetalAvailable() = 0;
       virtual std::shared_ptr<Promise<NativeDeviceInfo>> getDeviceInfo() = 0;
       virtual std::shared_ptr<Promise<NativeMetalCapabilities>> getMetalCapabilities() = 0;
-      virtual std::shared_ptr<Promise<NativeTexture>> createTexture(const NativeTextureDescriptor& descriptor) = 0;
-      virtual std::shared_ptr<Promise<NativeTexture>> loadTextureFromURL(const std::string& url, const std::optional<NativeTextureLoadOptions>& options) = 0;
-      virtual std::shared_ptr<Promise<NativeTexture>> loadTextureFromData(const std::shared_ptr<ArrayBuffer>& data, const std::optional<NativeTextureLoadOptions>& options) = 0;
+      virtual std::shared_ptr<Promise<std::string>> invoke(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) = 0;
+      virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) = 0;
       virtual std::shared_ptr<Promise<void>> updateTexture(const std::string& textureId, const std::shared_ptr<ArrayBuffer>& data, const std::optional<NativeTextureRegion>& region, const std::optional<NativeTextureTransferOptions>& options) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readTexture(const std::string& textureId, const std::optional<NativeTextureRegion>& region, const std::optional<NativeTextureTransferOptions>& options) = 0;
       virtual std::shared_ptr<Promise<void>> generateMipmaps(const std::string& textureId) = 0;
       virtual std::shared_ptr<Promise<void>> releaseTexture(const std::string& textureId) = 0;
-      virtual std::shared_ptr<Promise<NativeBuffer>> createBuffer(const NativeBufferDescriptor& descriptor) = 0;
       virtual std::shared_ptr<Promise<NativeBuffer>> createBufferWithData(const std::shared_ptr<ArrayBuffer>& data, const std::optional<std::string>& options) = 0;
       virtual std::shared_ptr<Promise<void>> updateBuffer(const std::string& bufferId, const std::shared_ptr<ArrayBuffer>& data, std::optional<double> offset) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> getBufferContents(const std::string& bufferId) = 0;
       virtual std::shared_ptr<ArrayBuffer> mapBuffer(const std::string& bufferId) = 0;
       virtual std::shared_ptr<Promise<void>> releaseBuffer(const std::string& bufferId) = 0;
-      virtual std::shared_ptr<Promise<std::string>> createShaderLibrary(const std::string& source) = 0;
       virtual std::shared_ptr<Promise<std::vector<std::string>>> getShaderLibraryFunctionNames(const std::string& libraryId) = 0;
       virtual std::shared_ptr<Promise<void>> releaseShaderLibrary(const std::string& libraryId) = 0;
-      virtual std::shared_ptr<Promise<NativeComputePipelineState>> createComputePipelineState(const std::string& libraryId, const std::string& functionName) = 0;
       virtual std::shared_ptr<Promise<void>> releaseComputePipelineState(const std::string& pipelineId) = 0;
       virtual std::shared_ptr<Promise<NativeComputeDispatchResult>> dispatchCompute(const std::string& pipelineId, const std::vector<std::string>& buffers, const NativeThreadSize& threadgroups, const std::optional<NativeDispatchOptions>& options) = 0;
-      virtual std::shared_ptr<Promise<NativeComputeBatchResult>> dispatchComputeBatch(const std::vector<NativeComputeStep>& steps) = 0;
-      virtual std::shared_ptr<Promise<NativeRenderPipelineState>> createRenderPipelineState(const NativeRenderPipelineDescriptor& descriptor) = 0;
       virtual std::shared_ptr<Promise<void>> releaseRenderPipelineState(const std::string& pipelineId) = 0;
       virtual std::shared_ptr<Promise<void>> startRendering() = 0;
       virtual std::shared_ptr<Promise<void>> stopRendering() = 0;

@@ -34,15 +34,25 @@ namespace margelo::nitro::munimmetalkit::views {
     vertexCount(nitro::ReactProp<std::optional<double>>::fromRawValue("MunimMetalkitView", "vertexCount", rawProps, sourceProps.vertexCount)),
     instanceCount(nitro::ReactProp<std::optional<double>>::fromRawValue("MunimMetalkitView", "instanceCount", rawProps, sourceProps.instanceCount)),
     primitiveType(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "primitiveType", rawProps, sourceProps.primitiveType)),
+    indexBufferId(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "indexBufferId", rawProps, sourceProps.indexBufferId)),
+    indexType(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "indexType", rawProps, sourceProps.indexType)),
+    indexCount(nitro::ReactProp<std::optional<double>>::fromRawValue("MunimMetalkitView", "indexCount", rawProps, sourceProps.indexCount)),
+    cullMode(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "cullMode", rawProps, sourceProps.cullMode)),
+    frontFacingWinding(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "frontFacingWinding", rawProps, sourceProps.frontFacingWinding)),
     computePipelineId(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "computePipelineId", rawProps, sourceProps.computePipelineId)),
     computeThreads(nitro::ReactProp<std::optional<std::vector<double>>>::fromRawValue("MunimMetalkitView", "computeThreads", rawProps, sourceProps.computeThreads)),
     buffers(nitro::ReactProp<std::optional<std::vector<std::string>>>::fromRawValue("MunimMetalkitView", "buffers", rawProps, sourceProps.buffers)),
     textures(nitro::ReactProp<std::optional<std::vector<std::string>>>::fromRawValue("MunimMetalkitView", "textures", rawProps, sourceProps.textures)),
+    samplers(nitro::ReactProp<std::optional<std::vector<std::string>>>::fromRawValue("MunimMetalkitView", "samplers", rawProps, sourceProps.samplers)),
     uniformBufferId(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "uniformBufferId", rawProps, sourceProps.uniformBufferId)),
     renderScale(nitro::ReactProp<std::optional<double>>::fromRawValue("MunimMetalkitView", "renderScale", rawProps, sourceProps.renderScale)),
+    scene(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "scene", rawProps, sourceProps.scene)),
+    camera(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "camera", rawProps, sourceProps.camera)),
+    lighting(nitro::ReactProp<std::optional<std::string>>::fromRawValue("MunimMetalkitView", "lighting", rawProps, sourceProps.lighting)),
     onLoad(nitro::ReactProp<std::optional<std::function<void(const NativeLoadEvent& /* event */)>>>::fromRawValue("MunimMetalkitView", "onLoad", rawProps, sourceProps.onLoad)),
     onRender(nitro::ReactProp<std::optional<std::function<void(const NativeFrameStats& /* event */)>>>::fromRawValue("MunimMetalkitView", "onRender", rawProps, sourceProps.onRender)),
     onError(nitro::ReactProp<std::optional<std::function<void(const NativeErrorEvent& /* event */)>>>::fromRawValue("MunimMetalkitView", "onError", rawProps, sourceProps.onError)),
+    onAnimationComplete(nitro::ReactProp<std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>>::fromRawValue("MunimMetalkitView", "onAnimationComplete", rawProps, sourceProps.onAnimationComplete)),
     hybridRef(nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridMunimMetalkitViewSpec>& /* ref */)>>>::fromRawValue("MunimMetalkitView", "hybridRef", rawProps, sourceProps.hybridRef)) {
 #ifdef ANDROID
     nitro::RawPropsCompat::initializeDynamicProps(*this, sourceProps, rawProps, filterObjectKeys);
@@ -64,15 +74,25 @@ namespace margelo::nitro::munimmetalkit::views {
       case hashString("vertexCount"): return true;
       case hashString("instanceCount"): return true;
       case hashString("primitiveType"): return true;
+      case hashString("indexBufferId"): return true;
+      case hashString("indexType"): return true;
+      case hashString("indexCount"): return true;
+      case hashString("cullMode"): return true;
+      case hashString("frontFacingWinding"): return true;
       case hashString("computePipelineId"): return true;
       case hashString("computeThreads"): return true;
       case hashString("buffers"): return true;
       case hashString("textures"): return true;
+      case hashString("samplers"): return true;
       case hashString("uniformBufferId"): return true;
       case hashString("renderScale"): return true;
+      case hashString("scene"): return true;
+      case hashString("camera"): return true;
+      case hashString("lighting"): return true;
       case hashString("onLoad"): return true;
       case hashString("onRender"): return true;
       case hashString("onError"): return true;
+      case hashString("onAnimationComplete"): return true;
       case hashString("hybridRef"): return true;
       default: return false;
     }

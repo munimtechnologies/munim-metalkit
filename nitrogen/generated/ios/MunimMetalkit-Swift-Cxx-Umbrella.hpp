@@ -12,22 +12,12 @@
 namespace margelo::nitro::munimmetalkit { class HybridMunimMetalkitSpec; }
 // Forward declaration of `HybridMunimMetalkitViewSpec` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { class HybridMunimMetalkitViewSpec; }
-// Forward declaration of `NativeBufferDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeBufferDescriptor; }
+// Forward declaration of `NativeAnimationEvent` to properly resolve imports.
+namespace margelo::nitro::munimmetalkit { struct NativeAnimationEvent; }
 // Forward declaration of `NativeBuffer` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeBuffer; }
-// Forward declaration of `NativeColorAttachmentInfo` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachmentInfo; }
-// Forward declaration of `NativeColorAttachment` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachment; }
-// Forward declaration of `NativeComputeBatchResult` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeBatchResult; }
 // Forward declaration of `NativeComputeDispatchResult` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeComputeDispatchResult; }
-// Forward declaration of `NativeComputePipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputePipelineState; }
-// Forward declaration of `NativeComputeStep` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeStep; }
 // Forward declaration of `NativeDeviceInfo` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeDeviceInfo; }
 // Forward declaration of `NativeDispatchOptions` to properly resolve imports.
@@ -42,10 +32,6 @@ namespace margelo::nitro::munimmetalkit { struct NativeLoadEvent; }
 namespace margelo::nitro::munimmetalkit { struct NativeMetalCapabilities; }
 // Forward declaration of `NativePerformanceInfo` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativePerformanceInfo; }
-// Forward declaration of `NativeRenderPipelineDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineDescriptor; }
-// Forward declaration of `NativeRenderPipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineState; }
 // Forward declaration of `NativeResourceCounts` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeResourceCounts; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -54,30 +40,19 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeSize; }
-// Forward declaration of `NativeTextureDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureDescriptor; }
-// Forward declaration of `NativeTextureLoadOptions` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureLoadOptions; }
 // Forward declaration of `NativeTextureRegion` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureRegion; }
 // Forward declaration of `NativeTextureTransferOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureTransferOptions; }
-// Forward declaration of `NativeTexture` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTexture; }
 // Forward declaration of `NativeThreadSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 
 // Include C++ defined types
 #include "HybridMunimMetalkitSpec.hpp"
 #include "HybridMunimMetalkitViewSpec.hpp"
+#include "NativeAnimationEvent.hpp"
 #include "NativeBuffer.hpp"
-#include "NativeBufferDescriptor.hpp"
-#include "NativeColorAttachment.hpp"
-#include "NativeColorAttachmentInfo.hpp"
-#include "NativeComputeBatchResult.hpp"
 #include "NativeComputeDispatchResult.hpp"
-#include "NativeComputePipelineState.hpp"
-#include "NativeComputeStep.hpp"
 #include "NativeDeviceInfo.hpp"
 #include "NativeDispatchOptions.hpp"
 #include "NativeErrorEvent.hpp"
@@ -85,15 +60,10 @@ namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 #include "NativeLoadEvent.hpp"
 #include "NativeMetalCapabilities.hpp"
 #include "NativePerformanceInfo.hpp"
-#include "NativeRenderPipelineDescriptor.hpp"
-#include "NativeRenderPipelineState.hpp"
 #include "NativeResourceCounts.hpp"
 #include "NativeScreenshot.hpp"
 #include "NativeScreenshotOptions.hpp"
 #include "NativeSize.hpp"
-#include "NativeTexture.hpp"
-#include "NativeTextureDescriptor.hpp"
-#include "NativeTextureLoadOptions.hpp"
 #include "NativeTextureRegion.hpp"
 #include "NativeTextureTransferOptions.hpp"
 #include "NativeThreadSize.hpp"

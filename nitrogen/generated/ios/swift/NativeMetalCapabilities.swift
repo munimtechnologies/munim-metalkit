@@ -18,14 +18,14 @@ public extension NativeMetalCapabilities {
   /**
    * Create a new instance of `NativeMetalCapabilities`.
    */
-  init(osVersion: String, compiledWithMetal4SDK: Bool, appleGPUFamily: Double?, metal3: Bool, metal4: Bool, mtl4CommandQueue: Bool, mtl4Compiler: Bool, tensors: Bool, residencySets: Bool, raytracing: Bool, metalFXSpatial: Bool, metalFXTemporal: Bool, metalFXFrameInterpolation: Bool, meshShaders: Bool, nonUniformThreadgroups: Bool, unsupportedReason: String?) {
+  init(osVersion: String, compiledWithMetal4SDK: Bool, appleGPUFamily: Double?, metal3: Bool, metal4: Bool, mtl4CommandQueue: Bool, mtl4Compiler: Bool, tensors: Bool, residencySets: Bool, raytracing: Bool, metalFXSpatial: Bool, metalFXTemporal: Bool, metalFXFrameInterpolation: Bool, meshShaders: Bool, nonUniformThreadgroups: Bool, metalFXDenoisedScaling: Bool, argumentBuffers: Bool, gpuTimestamps: Bool, performanceShaders: Bool, bcTextureCompression: Bool, unsupportedReason: String?) {
     self.init(std.string(osVersion), compiledWithMetal4SDK, { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = appleGPUFamily {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
       }
-    }(), metal3, metal4, mtl4CommandQueue, mtl4Compiler, tensors, residencySets, raytracing, metalFXSpatial, metalFXTemporal, metalFXFrameInterpolation, meshShaders, nonUniformThreadgroups, { () -> bridge.std__optional_std__string_ in
+    }(), metal3, metal4, mtl4CommandQueue, mtl4Compiler, tensors, residencySets, raytracing, metalFXSpatial, metalFXTemporal, metalFXFrameInterpolation, meshShaders, nonUniformThreadgroups, metalFXDenoisedScaling, argumentBuffers, gpuTimestamps, performanceShaders, bcTextureCompression, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = unsupportedReason {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
       } else {
@@ -114,6 +114,31 @@ public extension NativeMetalCapabilities {
   @inline(__always)
   var nonUniformThreadgroups: Bool {
     return self.__nonUniformThreadgroups
+  }
+  
+  @inline(__always)
+  var metalFXDenoisedScaling: Bool {
+    return self.__metalFXDenoisedScaling
+  }
+  
+  @inline(__always)
+  var argumentBuffers: Bool {
+    return self.__argumentBuffers
+  }
+  
+  @inline(__always)
+  var gpuTimestamps: Bool {
+    return self.__gpuTimestamps
+  }
+  
+  @inline(__always)
+  var performanceShaders: Bool {
+    return self.__performanceShaders
+  }
+  
+  @inline(__always)
+  var bcTextureCompression: Bool {
+    return self.__bcTextureCompression
   }
   
   @inline(__always)

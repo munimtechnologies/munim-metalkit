@@ -1,7 +1,7 @@
 import Foundation
 import Metal
 
-#if canImport(MetalFX)
+#if canImport(MetalFX) && !os(tvOS)
 import MetalFX
 #endif
 
@@ -9,7 +9,7 @@ import MetalFX
 /// and run time, and answers `false` instead of throwing.
 enum MetalFXSupport {
   static func spatial(_ device: MTLDevice) -> Bool {
-    #if canImport(MetalFX)
+    #if canImport(MetalFX) && !os(tvOS)
     return MTLFXSpatialScalerDescriptor.supportsDevice(device)
     #else
     return false
@@ -17,17 +17,27 @@ enum MetalFXSupport {
   }
 
   static func temporal(_ device: MTLDevice) -> Bool {
-    #if canImport(MetalFX)
+    #if canImport(MetalFX) && !os(tvOS)
     return MTLFXTemporalScalerDescriptor.supportsDevice(device)
     #else
     return false
     #endif
   }
 
-  /// MetalFX frame interpolation (iOS/tvOS 26).
+  /// MetalFX combined denoising and temporal upscaling, through the iOS 26 API.
+  static func denoised(_ device: MTLDevice) -> Bool {
+    #if canImport(MetalFX) && !os(tvOS) && compiler(>=6.2) && !targetEnvironment(simulator)
+    if #available(iOS 26, macOS 26, *) {
+      return MTLFXTemporalDenoisedScalerDescriptor.supportsDevice(device)
+    }
+    #endif
+    return false
+  }
+
+  /// MetalFX frame interpolation (iOS 26).
   static func frameInterpolation(_ device: MTLDevice) -> Bool {
-    #if canImport(MetalFX) && compiler(>=6.2) && !targetEnvironment(simulator)
-    if #available(iOS 26, tvOS 26, *) {
+    #if canImport(MetalFX) && !os(tvOS) && compiler(>=6.2) && !targetEnvironment(simulator)
+    if #available(iOS 26, macOS 26, *) {
       return MTLFXFrameInterpolatorDescriptor.supportsDevice(device)
     }
     return false
@@ -46,7 +56,7 @@ final class SpatialUpscaler {
   let outputHeight: Int
   let pixelFormat: MTLPixelFormat
 
-  #if canImport(MetalFX)
+  #if canImport(MetalFX) && !os(tvOS)
   private let scaler: MTLFXSpatialScaler
   #endif
   /// Used when the drawable's usage does not allow MetalFX to write it directly.
@@ -57,7 +67,7 @@ final class SpatialUpscaler {
   static func make(
     device: MTLDevice, input: (Int, Int), output: (Int, Int), pixelFormat: MTLPixelFormat
   ) -> Result<SpatialUpscaler, MetalKitException> {
-    #if canImport(MetalFX)
+    #if canImport(MetalFX) && !os(tvOS)
     guard MTLFXSpatialScalerDescriptor.supportsDevice(device) else {
       return .failure(
         MetalKitError.unsupported(
@@ -85,7 +95,7 @@ final class SpatialUpscaler {
     #endif
   }
 
-  #if canImport(MetalFX)
+  #if canImport(MetalFX) && !os(tvOS)
   private init(scaler: MTLFXSpatialScaler, input: (Int, Int), output: (Int, Int), pixelFormat: MTLPixelFormat) {
     self.scaler = scaler
     self.inputWidth = input.0
@@ -96,7 +106,7 @@ final class SpatialUpscaler {
   }
 
   /// Gamma-encoded 8/10-bit formats are perceptual, `_sRGB` views decode to linear, float is HDR.
-  private static func colorProcessingMode(_ format: MTLPixelFormat) -> MTLFXSpatialScalerColorProcessingMode {
+  static func colorProcessingMode(_ format: MTLPixelFormat) -> MTLFXSpatialScalerColorProcessingMode {
     switch format {
     case .bgra8Unorm_srgb, .rgba8Unorm_srgb: return .linear
     case .rgba16Float: return .hdr
@@ -125,7 +135,7 @@ final class SpatialUpscaler {
 
   /// Encodes the upscale of `color` into `target` (the drawable texture).
   func encode(commandBuffer: MTLCommandBuffer, color: MTLTexture, target: MTLTexture) throws {
-    #if canImport(MetalFX)
+    #if canImport(MetalFX) && !os(tvOS)
     scaler.colorTexture = color
     scaler.inputContentWidth = inputWidth
     scaler.inputContentHeight = inputHeight
@@ -145,7 +155,7 @@ final class SpatialUpscaler {
     #endif
   }
 
-  #if canImport(MetalFX)
+  #if canImport(MetalFX) && !os(tvOS)
   private func intermediateTexture(device: MTLDevice) throws -> MTLTexture {
     if let intermediate {
       return intermediate

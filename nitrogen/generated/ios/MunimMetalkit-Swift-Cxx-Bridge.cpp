@@ -39,19 +39,11 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     };
   }
   
-  // pragma MARK: std::function<void(const NativeTexture& /* result */)>
-  Func_void_NativeTexture create_Func_void_NativeTexture(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void_NativeTexture::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const NativeTexture& result) mutable -> void {
+  // pragma MARK: std::function<void(const std::string& /* result */)>
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimMetalkit::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::string& result) mutable -> void {
       swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
     };
   }
   
@@ -63,18 +55,18 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimMetalkit::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
+  
   // pragma MARK: std::function<void(const NativeBuffer& /* result */)>
   Func_void_NativeBuffer create_Func_void_NativeBuffer(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = MunimMetalkit::Func_void_NativeBuffer::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const NativeBuffer& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void(const std::string& /* result */)>
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::string& result) mutable -> void {
       swiftClosure.call(result);
     };
   }
@@ -87,34 +79,10 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     };
   }
   
-  // pragma MARK: std::function<void(const NativeComputePipelineState& /* result */)>
-  Func_void_NativeComputePipelineState create_Func_void_NativeComputePipelineState(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void_NativeComputePipelineState::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const NativeComputePipelineState& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
   // pragma MARK: std::function<void(const NativeComputeDispatchResult& /* result */)>
   Func_void_NativeComputeDispatchResult create_Func_void_NativeComputeDispatchResult(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = MunimMetalkit::Func_void_NativeComputeDispatchResult::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const NativeComputeDispatchResult& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void(const NativeComputeBatchResult& /* result */)>
-  Func_void_NativeComputeBatchResult create_Func_void_NativeComputeBatchResult(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void_NativeComputeBatchResult::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const NativeComputeBatchResult& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void(const NativeRenderPipelineState& /* result */)>
-  Func_void_NativeRenderPipelineState create_Func_void_NativeRenderPipelineState(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = MunimMetalkit::Func_void_NativeRenderPipelineState::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const NativeRenderPipelineState& result) mutable -> void {
       swiftClosure.call(result);
     };
   }
@@ -171,6 +139,14 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
   Func_void_NativeErrorEvent create_Func_void_NativeErrorEvent(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = MunimMetalkit::Func_void_NativeErrorEvent::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const NativeErrorEvent& event) mutable -> void {
+      swiftClosure.call(event);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const NativeAnimationEvent& /* event */)>
+  Func_void_NativeAnimationEvent create_Func_void_NativeAnimationEvent(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimMetalkit::Func_void_NativeAnimationEvent::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeAnimationEvent& event) mutable -> void {
       swiftClosure.call(event);
     };
   }

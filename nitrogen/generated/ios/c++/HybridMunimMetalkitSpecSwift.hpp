@@ -18,12 +18,6 @@ namespace margelo::nitro::munimmetalkit { struct NativeDeviceInfo; }
 namespace margelo::nitro::munimmetalkit { struct NativeSize; }
 // Forward declaration of `NativeMetalCapabilities` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeMetalCapabilities; }
-// Forward declaration of `NativeTexture` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTexture; }
-// Forward declaration of `NativeTextureDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureDescriptor; }
-// Forward declaration of `NativeTextureLoadOptions` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureLoadOptions; }
 // Forward declaration of `ArrayBufferHolder` to properly resolve imports.
 namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `NativeTextureRegion` to properly resolve imports.
@@ -32,28 +26,12 @@ namespace margelo::nitro::munimmetalkit { struct NativeTextureRegion; }
 namespace margelo::nitro::munimmetalkit { struct NativeTextureTransferOptions; }
 // Forward declaration of `NativeBuffer` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeBuffer; }
-// Forward declaration of `NativeBufferDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeBufferDescriptor; }
-// Forward declaration of `NativeComputePipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputePipelineState; }
 // Forward declaration of `NativeComputeDispatchResult` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeComputeDispatchResult; }
 // Forward declaration of `NativeThreadSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 // Forward declaration of `NativeDispatchOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeDispatchOptions; }
-// Forward declaration of `NativeComputeBatchResult` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeBatchResult; }
-// Forward declaration of `NativeComputeStep` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeStep; }
-// Forward declaration of `NativeRenderPipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineState; }
-// Forward declaration of `NativeColorAttachmentInfo` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachmentInfo; }
-// Forward declaration of `NativeRenderPipelineDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineDescriptor; }
-// Forward declaration of `NativeColorAttachment` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachment; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -72,25 +50,14 @@ namespace margelo::nitro::munimmetalkit { struct NativeResourceCounts; }
 #include <vector>
 #include "NativeMetalCapabilities.hpp"
 #include <optional>
-#include "NativeTexture.hpp"
-#include "NativeTextureDescriptor.hpp"
-#include "NativeTextureLoadOptions.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/ArrayBufferHolder.hpp>
 #include "NativeTextureRegion.hpp"
 #include "NativeTextureTransferOptions.hpp"
 #include "NativeBuffer.hpp"
-#include "NativeBufferDescriptor.hpp"
-#include "NativeComputePipelineState.hpp"
 #include "NativeComputeDispatchResult.hpp"
 #include "NativeThreadSize.hpp"
 #include "NativeDispatchOptions.hpp"
-#include "NativeComputeBatchResult.hpp"
-#include "NativeComputeStep.hpp"
-#include "NativeRenderPipelineState.hpp"
-#include "NativeColorAttachmentInfo.hpp"
-#include "NativeRenderPipelineDescriptor.hpp"
-#include "NativeColorAttachment.hpp"
 #include "NativeScreenshot.hpp"
 #include "NativeScreenshotOptions.hpp"
 #include "NativePerformanceInfo.hpp"
@@ -171,24 +138,16 @@ namespace margelo::nitro::munimmetalkit {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<NativeTexture>> createTexture(const NativeTextureDescriptor& descriptor) override {
-      auto __result = _swiftPart.createTexture(std::forward<decltype(descriptor)>(descriptor));
+    inline std::shared_ptr<Promise<std::string>> invoke(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
+      auto __result = _swiftPart.invoke(name, args, data);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<NativeTexture>> loadTextureFromURL(const std::string& url, const std::optional<NativeTextureLoadOptions>& options) override {
-      auto __result = _swiftPart.loadTextureFromURL(url, options);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<Promise<NativeTexture>> loadTextureFromData(const std::shared_ptr<ArrayBuffer>& data, const std::optional<NativeTextureLoadOptions>& options) override {
-      auto __result = _swiftPart.loadTextureFromData(ArrayBufferHolder(data), options);
+    inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
+      auto __result = _swiftPart.invokeBytes(name, args, data);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -221,14 +180,6 @@ namespace margelo::nitro::munimmetalkit {
     }
     inline std::shared_ptr<Promise<void>> releaseTexture(const std::string& textureId) override {
       auto __result = _swiftPart.releaseTexture(textureId);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<Promise<NativeBuffer>> createBuffer(const NativeBufferDescriptor& descriptor) override {
-      auto __result = _swiftPart.createBuffer(std::forward<decltype(descriptor)>(descriptor));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -275,14 +226,6 @@ namespace margelo::nitro::munimmetalkit {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> createShaderLibrary(const std::string& source) override {
-      auto __result = _swiftPart.createShaderLibrary(source);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
     inline std::shared_ptr<Promise<std::vector<std::string>>> getShaderLibraryFunctionNames(const std::string& libraryId) override {
       auto __result = _swiftPart.getShaderLibraryFunctionNames(libraryId);
       if (__result.hasError()) [[unlikely]] {
@@ -299,14 +242,6 @@ namespace margelo::nitro::munimmetalkit {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<NativeComputePipelineState>> createComputePipelineState(const std::string& libraryId, const std::string& functionName) override {
-      auto __result = _swiftPart.createComputePipelineState(libraryId, functionName);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
     inline std::shared_ptr<Promise<void>> releaseComputePipelineState(const std::string& pipelineId) override {
       auto __result = _swiftPart.releaseComputePipelineState(pipelineId);
       if (__result.hasError()) [[unlikely]] {
@@ -317,22 +252,6 @@ namespace margelo::nitro::munimmetalkit {
     }
     inline std::shared_ptr<Promise<NativeComputeDispatchResult>> dispatchCompute(const std::string& pipelineId, const std::vector<std::string>& buffers, const NativeThreadSize& threadgroups, const std::optional<NativeDispatchOptions>& options) override {
       auto __result = _swiftPart.dispatchCompute(pipelineId, buffers, std::forward<decltype(threadgroups)>(threadgroups), options);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<Promise<NativeComputeBatchResult>> dispatchComputeBatch(const std::vector<NativeComputeStep>& steps) override {
-      auto __result = _swiftPart.dispatchComputeBatch(steps);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<Promise<NativeRenderPipelineState>> createRenderPipelineState(const NativeRenderPipelineDescriptor& descriptor) override {
-      auto __result = _swiftPart.createRenderPipelineState(std::forward<decltype(descriptor)>(descriptor));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

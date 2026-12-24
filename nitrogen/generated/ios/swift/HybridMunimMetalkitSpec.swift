@@ -16,27 +16,21 @@ public protocol HybridMunimMetalkitSpec_protocol: HybridObject {
   func isMetalAvailable() throws -> Bool
   func getDeviceInfo() throws -> Promise<NativeDeviceInfo>
   func getMetalCapabilities() throws -> Promise<NativeMetalCapabilities>
-  func createTexture(descriptor: NativeTextureDescriptor) throws -> Promise<NativeTexture>
-  func loadTextureFromURL(url: String, options: NativeTextureLoadOptions?) throws -> Promise<NativeTexture>
-  func loadTextureFromData(data: ArrayBuffer, options: NativeTextureLoadOptions?) throws -> Promise<NativeTexture>
+  func invoke(name: String, args: String, data: ArrayBuffer?) throws -> Promise<String>
+  func invokeBytes(name: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer>
   func updateTexture(textureId: String, data: ArrayBuffer, region: NativeTextureRegion?, options: NativeTextureTransferOptions?) throws -> Promise<Void>
   func readTexture(textureId: String, region: NativeTextureRegion?, options: NativeTextureTransferOptions?) throws -> Promise<ArrayBuffer>
   func generateMipmaps(textureId: String) throws -> Promise<Void>
   func releaseTexture(textureId: String) throws -> Promise<Void>
-  func createBuffer(descriptor: NativeBufferDescriptor) throws -> Promise<NativeBuffer>
   func createBufferWithData(data: ArrayBuffer, options: String?) throws -> Promise<NativeBuffer>
   func updateBuffer(bufferId: String, data: ArrayBuffer, offset: Double?) throws -> Promise<Void>
   func getBufferContents(bufferId: String) throws -> Promise<ArrayBuffer>
   func mapBuffer(bufferId: String) throws -> ArrayBuffer
   func releaseBuffer(bufferId: String) throws -> Promise<Void>
-  func createShaderLibrary(source: String) throws -> Promise<String>
   func getShaderLibraryFunctionNames(libraryId: String) throws -> Promise<[String]>
   func releaseShaderLibrary(libraryId: String) throws -> Promise<Void>
-  func createComputePipelineState(libraryId: String, functionName: String) throws -> Promise<NativeComputePipelineState>
   func releaseComputePipelineState(pipelineId: String) throws -> Promise<Void>
   func dispatchCompute(pipelineId: String, buffers: [String], threadgroups: NativeThreadSize, options: NativeDispatchOptions?) throws -> Promise<NativeComputeDispatchResult>
-  func dispatchComputeBatch(steps: [NativeComputeStep]) throws -> Promise<NativeComputeBatchResult>
-  func createRenderPipelineState(descriptor: NativeRenderPipelineDescriptor) throws -> Promise<NativeRenderPipelineState>
   func releaseRenderPipelineState(pipelineId: String) throws -> Promise<Void>
   func startRendering() throws -> Promise<Void>
   func stopRendering() throws -> Promise<Void>

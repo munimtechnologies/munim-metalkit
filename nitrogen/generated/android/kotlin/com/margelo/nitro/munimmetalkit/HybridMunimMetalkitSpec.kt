@@ -45,15 +45,11 @@ abstract class HybridMunimMetalkitSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun createTexture(descriptor: NativeTextureDescriptor): Promise<NativeTexture>
+  abstract fun invoke(name: String, args: String, data: ArrayBuffer?): Promise<String>
   
   @DoNotStrip
   @Keep
-  abstract fun loadTextureFromURL(url: String, options: NativeTextureLoadOptions?): Promise<NativeTexture>
-  
-  @DoNotStrip
-  @Keep
-  abstract fun loadTextureFromData(data: ArrayBuffer, options: NativeTextureLoadOptions?): Promise<NativeTexture>
+  abstract fun invokeBytes(name: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer>
   
   @DoNotStrip
   @Keep
@@ -70,10 +66,6 @@ abstract class HybridMunimMetalkitSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun releaseTexture(textureId: String): Promise<Unit>
-  
-  @DoNotStrip
-  @Keep
-  abstract fun createBuffer(descriptor: NativeBufferDescriptor): Promise<NativeBuffer>
   
   @DoNotStrip
   @Keep
@@ -97,10 +89,6 @@ abstract class HybridMunimMetalkitSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun createShaderLibrary(source: String): Promise<String>
-  
-  @DoNotStrip
-  @Keep
   abstract fun getShaderLibraryFunctionNames(libraryId: String): Promise<Array<String>>
   
   @DoNotStrip
@@ -109,23 +97,11 @@ abstract class HybridMunimMetalkitSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun createComputePipelineState(libraryId: String, functionName: String): Promise<NativeComputePipelineState>
-  
-  @DoNotStrip
-  @Keep
   abstract fun releaseComputePipelineState(pipelineId: String): Promise<Unit>
   
   @DoNotStrip
   @Keep
   abstract fun dispatchCompute(pipelineId: String, buffers: Array<String>, threadgroups: NativeThreadSize, options: NativeDispatchOptions?): Promise<NativeComputeDispatchResult>
-  
-  @DoNotStrip
-  @Keep
-  abstract fun dispatchComputeBatch(steps: Array<NativeComputeStep>): Promise<NativeComputeBatchResult>
-  
-  @DoNotStrip
-  @Keep
-  abstract fun createRenderPipelineState(descriptor: NativeRenderPipelineDescriptor): Promise<NativeRenderPipelineState>
   
   @DoNotStrip
   @Keep

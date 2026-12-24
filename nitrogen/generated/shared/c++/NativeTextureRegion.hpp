@@ -41,12 +41,14 @@ namespace margelo::nitro::munimmetalkit {
   public:
     std::optional<double> x     SWIFT_PRIVATE;
     std::optional<double> y     SWIFT_PRIVATE;
+    std::optional<double> z     SWIFT_PRIVATE;
     std::optional<double> width     SWIFT_PRIVATE;
     std::optional<double> height     SWIFT_PRIVATE;
+    std::optional<double> depth     SWIFT_PRIVATE;
 
   public:
     NativeTextureRegion() = default;
-    explicit NativeTextureRegion(std::optional<double> x, std::optional<double> y, std::optional<double> width, std::optional<double> height): x(x), y(y), width(width), height(height) {}
+    explicit NativeTextureRegion(std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> width, std::optional<double> height, std::optional<double> depth): x(x), y(y), z(z), width(width), height(height), depth(depth) {}
 
   public:
     friend bool operator==(const NativeTextureRegion& lhs, const NativeTextureRegion& rhs) = default;
@@ -64,16 +66,20 @@ namespace margelo::nitro {
       return margelo::nitro::munimmetalkit::NativeTextureRegion(
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "x"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "y"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "z"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "width"))),
-        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "height")))
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "height"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "depth")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimmetalkit::NativeTextureRegion& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "x"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.x));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "y"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.y));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "z"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.z));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "width"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.width));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "height"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.height));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "depth"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.depth));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -86,8 +92,10 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "x")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "y")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "z")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "width")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "height")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "depth")))) return false;
       return true;
     }
   };

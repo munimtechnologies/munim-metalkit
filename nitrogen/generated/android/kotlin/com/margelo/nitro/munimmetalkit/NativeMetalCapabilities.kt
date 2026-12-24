@@ -65,6 +65,21 @@ data class NativeMetalCapabilities(
   val nonUniformThreadgroups: Boolean,
   @DoNotStrip
   @Keep
+  val metalFXDenoisedScaling: Boolean,
+  @DoNotStrip
+  @Keep
+  val argumentBuffers: Boolean,
+  @DoNotStrip
+  @Keep
+  val gpuTimestamps: Boolean,
+  @DoNotStrip
+  @Keep
+  val performanceShaders: Boolean,
+  @DoNotStrip
+  @Keep
+  val bcTextureCompression: Boolean,
+  @DoNotStrip
+  @Keep
   val unsupportedReason: String?
 ) {
   /* primary constructor */
@@ -87,6 +102,11 @@ data class NativeMetalCapabilities(
       && Objects.deepEquals(this.metalFXFrameInterpolation, other.metalFXFrameInterpolation)
       && Objects.deepEquals(this.meshShaders, other.meshShaders)
       && Objects.deepEquals(this.nonUniformThreadgroups, other.nonUniformThreadgroups)
+      && Objects.deepEquals(this.metalFXDenoisedScaling, other.metalFXDenoisedScaling)
+      && Objects.deepEquals(this.argumentBuffers, other.argumentBuffers)
+      && Objects.deepEquals(this.gpuTimestamps, other.gpuTimestamps)
+      && Objects.deepEquals(this.performanceShaders, other.performanceShaders)
+      && Objects.deepEquals(this.bcTextureCompression, other.bcTextureCompression)
       && Objects.deepEquals(this.unsupportedReason, other.unsupportedReason)
   }
 
@@ -107,6 +127,11 @@ data class NativeMetalCapabilities(
       metalFXFrameInterpolation,
       meshShaders,
       nonUniformThreadgroups,
+      metalFXDenoisedScaling,
+      argumentBuffers,
+      gpuTimestamps,
+      performanceShaders,
+      bcTextureCompression,
       unsupportedReason
     ).contentDeepHashCode()
   }
@@ -119,8 +144,8 @@ data class NativeMetalCapabilities(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(osVersion: String, compiledWithMetal4SDK: Boolean, appleGPUFamily: Double?, metal3: Boolean, metal4: Boolean, mtl4CommandQueue: Boolean, mtl4Compiler: Boolean, tensors: Boolean, residencySets: Boolean, raytracing: Boolean, metalFXSpatial: Boolean, metalFXTemporal: Boolean, metalFXFrameInterpolation: Boolean, meshShaders: Boolean, nonUniformThreadgroups: Boolean, unsupportedReason: String?): NativeMetalCapabilities {
-      return NativeMetalCapabilities(osVersion, compiledWithMetal4SDK, appleGPUFamily, metal3, metal4, mtl4CommandQueue, mtl4Compiler, tensors, residencySets, raytracing, metalFXSpatial, metalFXTemporal, metalFXFrameInterpolation, meshShaders, nonUniformThreadgroups, unsupportedReason)
+    private fun fromCpp(osVersion: String, compiledWithMetal4SDK: Boolean, appleGPUFamily: Double?, metal3: Boolean, metal4: Boolean, mtl4CommandQueue: Boolean, mtl4Compiler: Boolean, tensors: Boolean, residencySets: Boolean, raytracing: Boolean, metalFXSpatial: Boolean, metalFXTemporal: Boolean, metalFXFrameInterpolation: Boolean, meshShaders: Boolean, nonUniformThreadgroups: Boolean, metalFXDenoisedScaling: Boolean, argumentBuffers: Boolean, gpuTimestamps: Boolean, performanceShaders: Boolean, bcTextureCompression: Boolean, unsupportedReason: String?): NativeMetalCapabilities {
+      return NativeMetalCapabilities(osVersion, compiledWithMetal4SDK, appleGPUFamily, metal3, metal4, mtl4CommandQueue, mtl4Compiler, tensors, residencySets, raytracing, metalFXSpatial, metalFXTemporal, metalFXFrameInterpolation, meshShaders, nonUniformThreadgroups, metalFXDenoisedScaling, argumentBuffers, gpuTimestamps, performanceShaders, bcTextureCompression, unsupportedReason)
     }
   }
 }

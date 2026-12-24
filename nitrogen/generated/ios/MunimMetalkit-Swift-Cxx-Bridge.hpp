@@ -14,20 +14,12 @@ namespace NitroModules { class ArrayBufferHolder; }
 namespace margelo::nitro::munimmetalkit { class HybridMunimMetalkitSpec; }
 // Forward declaration of `HybridMunimMetalkitViewSpec` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { class HybridMunimMetalkitViewSpec; }
+// Forward declaration of `NativeAnimationEvent` to properly resolve imports.
+namespace margelo::nitro::munimmetalkit { struct NativeAnimationEvent; }
 // Forward declaration of `NativeBuffer` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeBuffer; }
-// Forward declaration of `NativeColorAttachmentInfo` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachmentInfo; }
-// Forward declaration of `NativeColorAttachment` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachment; }
-// Forward declaration of `NativeComputeBatchResult` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeBatchResult; }
 // Forward declaration of `NativeComputeDispatchResult` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeComputeDispatchResult; }
-// Forward declaration of `NativeComputePipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputePipelineState; }
-// Forward declaration of `NativeComputeStep` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeStep; }
 // Forward declaration of `NativeDeviceInfo` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeDeviceInfo; }
 // Forward declaration of `NativeDispatchOptions` to properly resolve imports.
@@ -42,8 +34,6 @@ namespace margelo::nitro::munimmetalkit { struct NativeLoadEvent; }
 namespace margelo::nitro::munimmetalkit { struct NativeMetalCapabilities; }
 // Forward declaration of `NativePerformanceInfo` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativePerformanceInfo; }
-// Forward declaration of `NativeRenderPipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineState; }
 // Forward declaration of `NativeResourceCounts` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeResourceCounts; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -52,14 +42,10 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeSize; }
-// Forward declaration of `NativeTextureLoadOptions` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureLoadOptions; }
 // Forward declaration of `NativeTextureRegion` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureRegion; }
 // Forward declaration of `NativeTextureTransferOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureTransferOptions; }
-// Forward declaration of `NativeTexture` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTexture; }
 // Forward declaration of `NativeThreadSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 
@@ -72,13 +58,9 @@ namespace MunimMetalkit { class HybridMunimMetalkitViewSpec_cxx; }
 // Include C++ defined types
 #include "HybridMunimMetalkitSpec.hpp"
 #include "HybridMunimMetalkitViewSpec.hpp"
+#include "NativeAnimationEvent.hpp"
 #include "NativeBuffer.hpp"
-#include "NativeColorAttachment.hpp"
-#include "NativeColorAttachmentInfo.hpp"
-#include "NativeComputeBatchResult.hpp"
 #include "NativeComputeDispatchResult.hpp"
-#include "NativeComputePipelineState.hpp"
-#include "NativeComputeStep.hpp"
 #include "NativeDeviceInfo.hpp"
 #include "NativeDispatchOptions.hpp"
 #include "NativeErrorEvent.hpp"
@@ -86,13 +68,10 @@ namespace MunimMetalkit { class HybridMunimMetalkitViewSpec_cxx; }
 #include "NativeLoadEvent.hpp"
 #include "NativeMetalCapabilities.hpp"
 #include "NativePerformanceInfo.hpp"
-#include "NativeRenderPipelineState.hpp"
 #include "NativeResourceCounts.hpp"
 #include "NativeScreenshot.hpp"
 #include "NativeScreenshotOptions.hpp"
 #include "NativeSize.hpp"
-#include "NativeTexture.hpp"
-#include "NativeTextureLoadOptions.hpp"
 #include "NativeTextureRegion.hpp"
 #include "NativeTextureTransferOptions.hpp"
 #include "NativeThreadSize.hpp"
@@ -245,83 +224,87 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return Func_void_NativeMetalCapabilities_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::shared_ptr<Promise<NativeTexture>>
+  // pragma MARK: std::shared_ptr<Promise<std::string>>
   /**
-   * Specialized version of `std::shared_ptr<Promise<NativeTexture>>`.
+   * Specialized version of `std::shared_ptr<Promise<std::string>>`.
    */
-  using std__shared_ptr_Promise_NativeTexture__ = std::shared_ptr<Promise<NativeTexture>>;
-  inline std::shared_ptr<Promise<NativeTexture>> create_std__shared_ptr_Promise_NativeTexture__() noexcept {
-    return Promise<NativeTexture>::create();
+  using std__shared_ptr_Promise_std__string__ = std::shared_ptr<Promise<std::string>>;
+  inline std::shared_ptr<Promise<std::string>> create_std__shared_ptr_Promise_std__string__() noexcept {
+    return Promise<std::string>::create();
   }
-  inline PromiseHolder<NativeTexture> wrap_std__shared_ptr_Promise_NativeTexture__(std::shared_ptr<Promise<NativeTexture>> promise) noexcept {
-    return PromiseHolder<NativeTexture>(std::move(promise));
+  inline PromiseHolder<std::string> wrap_std__shared_ptr_Promise_std__string__(std::shared_ptr<Promise<std::string>> promise) noexcept {
+    return PromiseHolder<std::string>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const NativeTexture& /* result */)>
+  // pragma MARK: std::function<void(const std::string& /* result */)>
   /**
-   * Specialized version of `std::function<void(const NativeTexture&)>`.
+   * Specialized version of `std::function<void(const std::string&)>`.
    */
-  using Func_void_NativeTexture = std::function<void(const NativeTexture& /* result */)>;
+  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
   /**
-   * Wrapper class for a `std::function<void(const NativeTexture& / * result * /)>`, this can be used from Swift.
+   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
    */
-  class Func_void_NativeTexture_Wrapper final {
+  class Func_void_std__string_Wrapper final {
   public:
-    explicit Func_void_NativeTexture_Wrapper(std::function<void(const NativeTexture& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeTexture& /* result */)>>(std::move(func))) {}
-    inline void call(NativeTexture result) const noexcept {
+    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
+    inline void call(std::string result) const noexcept {
       _function->operator()(result);
     }
   private:
-    std::unique_ptr<std::function<void(const NativeTexture& /* result */)>> _function;
+    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
   } SWIFT_NONCOPYABLE;
-  Func_void_NativeTexture create_Func_void_NativeTexture(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_NativeTexture_Wrapper wrap_Func_void_NativeTexture(Func_void_NativeTexture value) noexcept {
-    return Func_void_NativeTexture_Wrapper(std::move(value));
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
+    return Func_void_std__string_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::optional<std::vector<std::string>>
+  // pragma MARK: std::optional<std::shared_ptr<ArrayBuffer>>
   /**
-   * Specialized version of `std::optional<std::vector<std::string>>`.
+   * Specialized version of `std::optional<std::shared_ptr<ArrayBuffer>>`.
    */
-  using std__optional_std__vector_std__string__ = std::optional<std::vector<std::string>>;
-  inline std::optional<std::vector<std::string>> create_std__optional_std__vector_std__string__(const std::vector<std::string>& value) noexcept {
-    return std::optional<std::vector<std::string>>(value);
+  using std__optional_std__shared_ptr_ArrayBuffer__ = std::optional<std::shared_ptr<ArrayBuffer>>;
+  inline std::optional<std::shared_ptr<ArrayBuffer>> create_std__optional_std__shared_ptr_ArrayBuffer__(const std::shared_ptr<ArrayBuffer>& value) noexcept {
+    return std::optional<std::shared_ptr<ArrayBuffer>>(value);
   }
-  inline bool has_value_std__optional_std__vector_std__string__(const std::optional<std::vector<std::string>>& optional) noexcept {
+  inline bool has_value_std__optional_std__shared_ptr_ArrayBuffer__(const std::optional<std::shared_ptr<ArrayBuffer>>& optional) noexcept {
     return optional.has_value();
   }
-  inline std::vector<std::string> get_std__optional_std__vector_std__string__(const std::optional<std::vector<std::string>>& optional) noexcept {
+  inline std::shared_ptr<ArrayBuffer> get_std__optional_std__shared_ptr_ArrayBuffer__(const std::optional<std::shared_ptr<ArrayBuffer>>& optional) noexcept {
     return optional.value();
   }
   
-  // pragma MARK: std::optional<bool>
+  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>
   /**
-   * Specialized version of `std::optional<bool>`.
+   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>`.
    */
-  using std__optional_bool_ = std::optional<bool>;
-  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
-    return std::optional<bool>(value);
+  using std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___ = std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>;
+  inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> create_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___() noexcept {
+    return Promise<std::shared_ptr<ArrayBuffer>>::create();
   }
-  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.value();
+  inline PromiseHolder<std::shared_ptr<ArrayBuffer>> wrap_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___(std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> promise) noexcept {
+    return PromiseHolder<std::shared_ptr<ArrayBuffer>>(std::move(promise));
   }
   
-  // pragma MARK: std::optional<NativeTextureLoadOptions>
+  // pragma MARK: std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
   /**
-   * Specialized version of `std::optional<NativeTextureLoadOptions>`.
+   * Specialized version of `std::function<void(const std::shared_ptr<ArrayBuffer>&)>`.
    */
-  using std__optional_NativeTextureLoadOptions_ = std::optional<NativeTextureLoadOptions>;
-  inline std::optional<NativeTextureLoadOptions> create_std__optional_NativeTextureLoadOptions_(const NativeTextureLoadOptions& value) noexcept {
-    return std::optional<NativeTextureLoadOptions>(value);
-  }
-  inline bool has_value_std__optional_NativeTextureLoadOptions_(const std::optional<NativeTextureLoadOptions>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline NativeTextureLoadOptions get_std__optional_NativeTextureLoadOptions_(const std::optional<NativeTextureLoadOptions>& optional) noexcept {
-    return optional.value();
+  using Func_void_std__shared_ptr_ArrayBuffer_ = std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::shared_ptr<ArrayBuffer>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__shared_ptr_ArrayBuffer__Wrapper final {
+  public:
+    explicit Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>>(std::move(func))) {}
+    inline void call(ArrayBufferHolder result) const noexcept {
+      _function->operator()(result.getArrayBuffer());
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__shared_ptr_ArrayBuffer_ create_Func_void_std__shared_ptr_ArrayBuffer_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__shared_ptr_ArrayBuffer__Wrapper wrap_Func_void_std__shared_ptr_ArrayBuffer_(Func_void_std__shared_ptr_ArrayBuffer_ value) noexcept {
+    return Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<Promise<void>>
@@ -388,40 +371,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return optional.value();
   }
   
-  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>`.
-   */
-  using std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___ = std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>;
-  inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> create_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___() noexcept {
-    return Promise<std::shared_ptr<ArrayBuffer>>::create();
-  }
-  inline PromiseHolder<std::shared_ptr<ArrayBuffer>> wrap_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___(std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> promise) noexcept {
-    return PromiseHolder<std::shared_ptr<ArrayBuffer>>(std::move(promise));
-  }
-  
-  // pragma MARK: std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
-  /**
-   * Specialized version of `std::function<void(const std::shared_ptr<ArrayBuffer>&)>`.
-   */
-  using Func_void_std__shared_ptr_ArrayBuffer_ = std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::shared_ptr<ArrayBuffer>& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__shared_ptr_ArrayBuffer__Wrapper final {
-  public:
-    explicit Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>>(std::move(func))) {}
-    inline void call(ArrayBufferHolder result) const noexcept {
-      _function->operator()(result.getArrayBuffer());
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__shared_ptr_ArrayBuffer_ create_Func_void_std__shared_ptr_ArrayBuffer_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__shared_ptr_ArrayBuffer__Wrapper wrap_Func_void_std__shared_ptr_ArrayBuffer_(Func_void_std__shared_ptr_ArrayBuffer_ value) noexcept {
-    return Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::move(value));
-  }
-  
   // pragma MARK: std::shared_ptr<Promise<NativeBuffer>>
   /**
    * Specialized version of `std::shared_ptr<Promise<NativeBuffer>>`.
@@ -456,40 +405,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return Func_void_NativeBuffer_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::shared_ptr<Promise<std::string>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<std::string>>`.
-   */
-  using std__shared_ptr_Promise_std__string__ = std::shared_ptr<Promise<std::string>>;
-  inline std::shared_ptr<Promise<std::string>> create_std__shared_ptr_Promise_std__string__() noexcept {
-    return Promise<std::string>::create();
-  }
-  inline PromiseHolder<std::string> wrap_std__shared_ptr_Promise_std__string__(std::shared_ptr<Promise<std::string>> promise) noexcept {
-    return PromiseHolder<std::string>(std::move(promise));
-  }
-  
-  // pragma MARK: std::function<void(const std::string& /* result */)>
-  /**
-   * Specialized version of `std::function<void(const std::string&)>`.
-   */
-  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__string_Wrapper final {
-  public:
-    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
-    inline void call(std::string result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
-    return Func_void_std__string_Wrapper(std::move(value));
-  }
-  
   // pragma MARK: std::shared_ptr<Promise<std::vector<std::string>>>
   /**
    * Specialized version of `std::shared_ptr<Promise<std::vector<std::string>>>`.
@@ -522,40 +437,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
   Func_void_std__vector_std__string_ create_Func_void_std__vector_std__string_(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__vector_std__string__Wrapper wrap_Func_void_std__vector_std__string_(Func_void_std__vector_std__string_ value) noexcept {
     return Func_void_std__vector_std__string__Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::shared_ptr<Promise<NativeComputePipelineState>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<NativeComputePipelineState>>`.
-   */
-  using std__shared_ptr_Promise_NativeComputePipelineState__ = std::shared_ptr<Promise<NativeComputePipelineState>>;
-  inline std::shared_ptr<Promise<NativeComputePipelineState>> create_std__shared_ptr_Promise_NativeComputePipelineState__() noexcept {
-    return Promise<NativeComputePipelineState>::create();
-  }
-  inline PromiseHolder<NativeComputePipelineState> wrap_std__shared_ptr_Promise_NativeComputePipelineState__(std::shared_ptr<Promise<NativeComputePipelineState>> promise) noexcept {
-    return PromiseHolder<NativeComputePipelineState>(std::move(promise));
-  }
-  
-  // pragma MARK: std::function<void(const NativeComputePipelineState& /* result */)>
-  /**
-   * Specialized version of `std::function<void(const NativeComputePipelineState&)>`.
-   */
-  using Func_void_NativeComputePipelineState = std::function<void(const NativeComputePipelineState& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const NativeComputePipelineState& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_NativeComputePipelineState_Wrapper final {
-  public:
-    explicit Func_void_NativeComputePipelineState_Wrapper(std::function<void(const NativeComputePipelineState& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeComputePipelineState& /* result */)>>(std::move(func))) {}
-    inline void call(NativeComputePipelineState result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const NativeComputePipelineState& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_NativeComputePipelineState create_Func_void_NativeComputePipelineState(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_NativeComputePipelineState_Wrapper wrap_Func_void_NativeComputePipelineState(Func_void_NativeComputePipelineState value) noexcept {
-    return Func_void_NativeComputePipelineState_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<Promise<NativeComputeDispatchResult>>
@@ -607,6 +488,21 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<std::vector<std::string>>
+  /**
+   * Specialized version of `std::optional<std::vector<std::string>>`.
+   */
+  using std__optional_std__vector_std__string__ = std::optional<std::vector<std::string>>;
+  inline std::optional<std::vector<std::string>> create_std__optional_std__vector_std__string__(const std::vector<std::string>& value) noexcept {
+    return std::optional<std::vector<std::string>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_std__string__(const std::optional<std::vector<std::string>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<std::string> get_std__optional_std__vector_std__string__(const std::optional<std::vector<std::string>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::optional<NativeDispatchOptions>
   /**
    * Specialized version of `std::optional<NativeDispatchOptions>`.
@@ -619,122 +515,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return optional.has_value();
   }
   inline NativeDispatchOptions get_std__optional_NativeDispatchOptions_(const std::optional<NativeDispatchOptions>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::shared_ptr<Promise<NativeComputeBatchResult>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<NativeComputeBatchResult>>`.
-   */
-  using std__shared_ptr_Promise_NativeComputeBatchResult__ = std::shared_ptr<Promise<NativeComputeBatchResult>>;
-  inline std::shared_ptr<Promise<NativeComputeBatchResult>> create_std__shared_ptr_Promise_NativeComputeBatchResult__() noexcept {
-    return Promise<NativeComputeBatchResult>::create();
-  }
-  inline PromiseHolder<NativeComputeBatchResult> wrap_std__shared_ptr_Promise_NativeComputeBatchResult__(std::shared_ptr<Promise<NativeComputeBatchResult>> promise) noexcept {
-    return PromiseHolder<NativeComputeBatchResult>(std::move(promise));
-  }
-  
-  // pragma MARK: std::function<void(const NativeComputeBatchResult& /* result */)>
-  /**
-   * Specialized version of `std::function<void(const NativeComputeBatchResult&)>`.
-   */
-  using Func_void_NativeComputeBatchResult = std::function<void(const NativeComputeBatchResult& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const NativeComputeBatchResult& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_NativeComputeBatchResult_Wrapper final {
-  public:
-    explicit Func_void_NativeComputeBatchResult_Wrapper(std::function<void(const NativeComputeBatchResult& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeComputeBatchResult& /* result */)>>(std::move(func))) {}
-    inline void call(NativeComputeBatchResult result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const NativeComputeBatchResult& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_NativeComputeBatchResult create_Func_void_NativeComputeBatchResult(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_NativeComputeBatchResult_Wrapper wrap_Func_void_NativeComputeBatchResult(Func_void_NativeComputeBatchResult value) noexcept {
-    return Func_void_NativeComputeBatchResult_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::vector<NativeComputeStep>
-  /**
-   * Specialized version of `std::vector<NativeComputeStep>`.
-   */
-  using std__vector_NativeComputeStep_ = std::vector<NativeComputeStep>;
-  inline std::vector<NativeComputeStep> create_std__vector_NativeComputeStep_(size_t size) noexcept {
-    std::vector<NativeComputeStep> vector;
-    vector.reserve(size);
-    return vector;
-  }
-  
-  // pragma MARK: std::vector<NativeColorAttachmentInfo>
-  /**
-   * Specialized version of `std::vector<NativeColorAttachmentInfo>`.
-   */
-  using std__vector_NativeColorAttachmentInfo_ = std::vector<NativeColorAttachmentInfo>;
-  inline std::vector<NativeColorAttachmentInfo> create_std__vector_NativeColorAttachmentInfo_(size_t size) noexcept {
-    std::vector<NativeColorAttachmentInfo> vector;
-    vector.reserve(size);
-    return vector;
-  }
-  
-  // pragma MARK: std::shared_ptr<Promise<NativeRenderPipelineState>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<NativeRenderPipelineState>>`.
-   */
-  using std__shared_ptr_Promise_NativeRenderPipelineState__ = std::shared_ptr<Promise<NativeRenderPipelineState>>;
-  inline std::shared_ptr<Promise<NativeRenderPipelineState>> create_std__shared_ptr_Promise_NativeRenderPipelineState__() noexcept {
-    return Promise<NativeRenderPipelineState>::create();
-  }
-  inline PromiseHolder<NativeRenderPipelineState> wrap_std__shared_ptr_Promise_NativeRenderPipelineState__(std::shared_ptr<Promise<NativeRenderPipelineState>> promise) noexcept {
-    return PromiseHolder<NativeRenderPipelineState>(std::move(promise));
-  }
-  
-  // pragma MARK: std::function<void(const NativeRenderPipelineState& /* result */)>
-  /**
-   * Specialized version of `std::function<void(const NativeRenderPipelineState&)>`.
-   */
-  using Func_void_NativeRenderPipelineState = std::function<void(const NativeRenderPipelineState& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const NativeRenderPipelineState& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_NativeRenderPipelineState_Wrapper final {
-  public:
-    explicit Func_void_NativeRenderPipelineState_Wrapper(std::function<void(const NativeRenderPipelineState& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeRenderPipelineState& /* result */)>>(std::move(func))) {}
-    inline void call(NativeRenderPipelineState result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const NativeRenderPipelineState& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_NativeRenderPipelineState create_Func_void_NativeRenderPipelineState(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_NativeRenderPipelineState_Wrapper wrap_Func_void_NativeRenderPipelineState(Func_void_NativeRenderPipelineState value) noexcept {
-    return Func_void_NativeRenderPipelineState_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::vector<NativeColorAttachment>
-  /**
-   * Specialized version of `std::vector<NativeColorAttachment>`.
-   */
-  using std__vector_NativeColorAttachment_ = std::vector<NativeColorAttachment>;
-  inline std::vector<NativeColorAttachment> create_std__vector_NativeColorAttachment_(size_t size) noexcept {
-    std::vector<NativeColorAttachment> vector;
-    vector.reserve(size);
-    return vector;
-  }
-  
-  // pragma MARK: std::optional<std::vector<NativeColorAttachment>>
-  /**
-   * Specialized version of `std::optional<std::vector<NativeColorAttachment>>`.
-   */
-  using std__optional_std__vector_NativeColorAttachment__ = std::optional<std::vector<NativeColorAttachment>>;
-  inline std::optional<std::vector<NativeColorAttachment>> create_std__optional_std__vector_NativeColorAttachment__(const std::vector<NativeColorAttachment>& value) noexcept {
-    return std::optional<std::vector<NativeColorAttachment>>(value);
-  }
-  inline bool has_value_std__optional_std__vector_NativeColorAttachment__(const std::optional<std::vector<NativeColorAttachment>>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::vector<NativeColorAttachment> get_std__optional_std__vector_NativeColorAttachment__(const std::optional<std::vector<NativeColorAttachment>>& optional) noexcept {
     return optional.value();
   }
   
@@ -860,22 +640,13 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return Result<std::shared_ptr<Promise<NativeMetalCapabilities>>>::withError(error);
   }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<NativeTexture>>>
-  using Result_std__shared_ptr_Promise_NativeTexture___ = Result<std::shared_ptr<Promise<NativeTexture>>>;
-  inline Result_std__shared_ptr_Promise_NativeTexture___ create_Result_std__shared_ptr_Promise_NativeTexture___(const std::shared_ptr<Promise<NativeTexture>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<NativeTexture>>>::withValue(value);
+  // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
+  using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::shared_ptr<Promise<std::string>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withValue(value);
   }
-  inline Result_std__shared_ptr_Promise_NativeTexture___ create_Result_std__shared_ptr_Promise_NativeTexture___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<NativeTexture>>>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
-  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withError(error);
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>
@@ -885,6 +656,15 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
+  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeBuffer>>>
@@ -905,15 +685,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return Result<std::shared_ptr<ArrayBuffer>>::withError(error);
   }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
-  using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
-  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::shared_ptr<Promise<std::string>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<std::string>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
-  }
-  
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<std::string>>>>
   using Result_std__shared_ptr_Promise_std__vector_std__string____ = Result<std::shared_ptr<Promise<std::vector<std::string>>>>;
   inline Result_std__shared_ptr_Promise_std__vector_std__string____ create_Result_std__shared_ptr_Promise_std__vector_std__string____(const std::shared_ptr<Promise<std::vector<std::string>>>& value) noexcept {
@@ -923,15 +694,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return Result<std::shared_ptr<Promise<std::vector<std::string>>>>::withError(error);
   }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<NativeComputePipelineState>>>
-  using Result_std__shared_ptr_Promise_NativeComputePipelineState___ = Result<std::shared_ptr<Promise<NativeComputePipelineState>>>;
-  inline Result_std__shared_ptr_Promise_NativeComputePipelineState___ create_Result_std__shared_ptr_Promise_NativeComputePipelineState___(const std::shared_ptr<Promise<NativeComputePipelineState>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<NativeComputePipelineState>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_NativeComputePipelineState___ create_Result_std__shared_ptr_Promise_NativeComputePipelineState___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<NativeComputePipelineState>>>::withError(error);
-  }
-  
   // pragma MARK: Result<std::shared_ptr<Promise<NativeComputeDispatchResult>>>
   using Result_std__shared_ptr_Promise_NativeComputeDispatchResult___ = Result<std::shared_ptr<Promise<NativeComputeDispatchResult>>>;
   inline Result_std__shared_ptr_Promise_NativeComputeDispatchResult___ create_Result_std__shared_ptr_Promise_NativeComputeDispatchResult___(const std::shared_ptr<Promise<NativeComputeDispatchResult>>& value) noexcept {
@@ -939,24 +701,6 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeComputeDispatchResult___ create_Result_std__shared_ptr_Promise_NativeComputeDispatchResult___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeComputeDispatchResult>>>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<Promise<NativeComputeBatchResult>>>
-  using Result_std__shared_ptr_Promise_NativeComputeBatchResult___ = Result<std::shared_ptr<Promise<NativeComputeBatchResult>>>;
-  inline Result_std__shared_ptr_Promise_NativeComputeBatchResult___ create_Result_std__shared_ptr_Promise_NativeComputeBatchResult___(const std::shared_ptr<Promise<NativeComputeBatchResult>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<NativeComputeBatchResult>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_NativeComputeBatchResult___ create_Result_std__shared_ptr_Promise_NativeComputeBatchResult___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<NativeComputeBatchResult>>>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<Promise<NativeRenderPipelineState>>>
-  using Result_std__shared_ptr_Promise_NativeRenderPipelineState___ = Result<std::shared_ptr<Promise<NativeRenderPipelineState>>>;
-  inline Result_std__shared_ptr_Promise_NativeRenderPipelineState___ create_Result_std__shared_ptr_Promise_NativeRenderPipelineState___(const std::shared_ptr<Promise<NativeRenderPipelineState>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<NativeRenderPipelineState>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_NativeRenderPipelineState___ create_Result_std__shared_ptr_Promise_NativeRenderPipelineState___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<NativeRenderPipelineState>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeScreenshot>>>
@@ -975,6 +719,21 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativePerformanceInfo___ create_Result_std__shared_ptr_Promise_NativePerformanceInfo___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativePerformanceInfo>>>::withError(error);
+  }
+  
+  // pragma MARK: std::optional<bool>
+  /**
+   * Specialized version of `std::optional<bool>`.
+   */
+  using std__optional_bool_ = std::optional<bool>;
+  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
+    return std::optional<bool>(value);
+  }
+  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::vector<double>
@@ -1111,6 +870,43 @@ namespace margelo::nitro::munimmetalkit::bridge::swift {
     return optional.has_value();
   }
   inline std::function<void(const NativeErrorEvent& /* event */)> get_std__optional_std__function_void_const_NativeErrorEvent_____event______(const std::optional<std::function<void(const NativeErrorEvent& /* event */)>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(const NativeAnimationEvent& /* event */)>
+  /**
+   * Specialized version of `std::function<void(const NativeAnimationEvent&)>`.
+   */
+  using Func_void_NativeAnimationEvent = std::function<void(const NativeAnimationEvent& /* event */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeAnimationEvent& / * event * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeAnimationEvent_Wrapper final {
+  public:
+    explicit Func_void_NativeAnimationEvent_Wrapper(std::function<void(const NativeAnimationEvent& /* event */)>&& func): _function(std::make_unique<std::function<void(const NativeAnimationEvent& /* event */)>>(std::move(func))) {}
+    inline void call(NativeAnimationEvent event) const noexcept {
+      _function->operator()(event);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeAnimationEvent& /* event */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeAnimationEvent create_Func_void_NativeAnimationEvent(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeAnimationEvent_Wrapper wrap_Func_void_NativeAnimationEvent(Func_void_NativeAnimationEvent value) noexcept {
+    return Func_void_NativeAnimationEvent_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>
+  /**
+   * Specialized version of `std::optional<std::function<void(const NativeAnimationEvent& / * event * /)>>`.
+   */
+  using std__optional_std__function_void_const_NativeAnimationEvent_____event______ = std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>;
+  inline std::optional<std::function<void(const NativeAnimationEvent& /* event */)>> create_std__optional_std__function_void_const_NativeAnimationEvent_____event______(const std::function<void(const NativeAnimationEvent& /* event */)>& value) noexcept {
+    return std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void_const_NativeAnimationEvent_____event______(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void(const NativeAnimationEvent& /* event */)> get_std__optional_std__function_void_const_NativeAnimationEvent_____event______(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& optional) noexcept {
     return optional.value();
   }
   
