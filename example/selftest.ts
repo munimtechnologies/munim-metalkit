@@ -4,6 +4,7 @@ import MunimMetalkit, {
 } from "munim-metalkit";
 import { Platform } from "react-native";
 
+import { runGpuChecks } from "./gpuSelftest";
 import { PROBE_MAGIC, type CustomShaderResources } from "./customShader";
 
 export type CheckResult = { ok: boolean; detail: string };
@@ -105,10 +106,16 @@ export type CustomViewHandle = {
   resources: CustomShaderResources;
 };
 
+export type SceneViewHandle = {
+  ref: MunimMetalkitViewRef;
+  endedAnimations: ReadonlyMap<string, boolean>;
+};
+
 export async function runSelfTest(
   getView: () => Promise<MunimMetalkitViewRef | null>,
   onArtifacts: (artifacts: SelfTestArtifacts) => void,
   getCustomView: () => Promise<CustomViewHandle | null>,
+  getSceneView: () => Promise<SceneViewHandle | null>,
 ): Promise<SelfTestReport> {
   const checks: Record<string, CheckResult> = {};
   const artifacts: SelfTestArtifacts = {};
@@ -153,6 +160,20 @@ export async function runSelfTest(
         "ERR_METAL_UNAVAILABLE",
       ),
     );
+    await check("descriptor-driven methods reject", async () => {
+      await expectRejection(
+        MunimMetalkit.submitPasses([]),
+        "ERR_METAL_UNAVAILABLE",
+      );
+      await expectRejection(
+        MunimMetalkit.exportCanvas2D("x"),
+        "ERR_METAL_UNAVAILABLE",
+      );
+      return expectRejection(
+        MunimMetalkit.createCanvas2D(1, 1),
+        "ERR_METAL_UNAVAILABLE",
+      );
+    });
     await check("getMetalCapabilities rejects", () =>
       expectRejection(
         MunimMetalkit.getMetalCapabilities(),
@@ -491,25 +512,11 @@ export async function runSelfTest(
     ),
   );
 
-  await check("unimplemented APIs reject loudly", async () => {
-    await expectRejection(
-      MunimMetalkit.createMesh({
-        vertexBuffers: [],
-        vertexCount: 0,
-        primitiveType: "Triangle",
-      }),
-      "ERR_NOT_IMPLEMENTED",
-    );
-    await expectRejection(
-      MunimMetalkit.createCanvas2D(64, 64),
-      "ERR_NOT_IMPLEMENTED",
-    );
-    await expectRejection(
-      MunimMetalkit.startAnimation("x"),
-      "ERR_NOT_IMPLEMENTED",
-    );
-    return "createMesh, createCanvas2D, startAnimation -> ERR_NOT_IMPLEMENTED";
-  });
+  await runGpuChecks(
+    check,
+    expectRejection,
+    await MunimMetalkit.getMetalCapabilities(),
+  );
 
   await check("MTKView screenshot", async () => {
     const view = await getView();
@@ -559,6 +566,56 @@ export async function runSelfTest(
     }
     artifacts.customScreenshot = shot;
     return `${shot.width}x${shot.height}`;
+  });
+
+  await check("scene view draws a textured, lit mesh", async () => {
+    const view = await getSceneView();
+    if (!view) throw new Error("scene view did not load");
+    const shot = await view.ref.takeScreenshot({ result: "file" });
+    const texture = await MunimMetalkit.loadTextureFromURL(shot.uri!);
+    const at = async (x: number, y: number) =>
+      new Uint8Array(
+        await MunimMetalkit.readTexture(texture.id, {
+          x: Math.floor(texture.width * x),
+          y: Math.floor(texture.height * y),
+          width: 1,
+          height: 1,
+        }),
+      );
+    const [center, corner] = [await at(0.5, 0.6), await at(0.02, 0.02)];
+    const swap = texture.pixelFormat.startsWith("BGRA");
+    const [red, blue] = swap
+      ? [center[2]!, center[0]!]
+      : [center[0]!, center[2]!];
+    await MunimMetalkit.releaseTexture(texture.id);
+    // The cube's texture is orange; the background is the clear color (black).
+    if (!(red > 80 && red > blue + 40)) {
+      throw new Error(`center ${Array.from(center)}`);
+    }
+    if (corner[0]! + corner[1]! + corner[2]! !== 0) {
+      throw new Error(`corner ${Array.from(corner)}`);
+    }
+    return `center ${Array.from(center)} (${texture.pixelFormat})`;
+  });
+
+  await check("onAnimationComplete reports ends and stops", async () => {
+    const view = await getSceneView();
+    if (!view) throw new Error("scene view did not load");
+    const [ending, stopped] = await Promise.all([
+      MunimMetalkit.createAnimation({ duration: 0.1 }),
+      MunimMetalkit.createAnimation({ duration: 60 }),
+    ]);
+    await MunimMetalkit.startAnimation(ending.id);
+    await MunimMetalkit.startAnimation(stopped.id);
+    await MunimMetalkit.stopAnimation(stopped.id);
+    await sleep(500);
+    const seen = [ending, stopped].map(({ id }) =>
+      view.endedAnimations.get(id),
+    );
+    if (seen[0] !== true || seen[1] !== false) {
+      throw new Error(JSON.stringify(seen));
+    }
+    return "completed: true, false";
   });
 
   await check("getPerformanceInfo reports real data", async () => {
