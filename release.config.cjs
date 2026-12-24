@@ -49,7 +49,9 @@ module.exports = {
       },
     ],
     "@semantic-release/npm",
-    "@semantic-release/github",
+    // No issue on failure: creating one with the workflow token failed (invalid label) and hid the
+    // real error. The failed run itself is the notification.
+    ["@semantic-release/github", { failCommentCondition: false }],
     [
       "@semantic-release/git",
       {
