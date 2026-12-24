@@ -138,16 +138,16 @@ namespace margelo::nitro::munimmetalkit {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> invoke(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
-      auto __result = _swiftPart.invoke(method, args, data);
+    inline std::shared_ptr<Promise<std::string>> invoke(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
+      auto __result = _swiftPart.invoke(name, args, data);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
-      auto __result = _swiftPart.invokeBytes(method, args, data);
+    inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override {
+      auto __result = _swiftPart.invokeBytes(name, args, data);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

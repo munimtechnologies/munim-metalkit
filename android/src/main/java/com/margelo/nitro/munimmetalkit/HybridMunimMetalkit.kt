@@ -21,11 +21,11 @@ class HybridMunimMetalkit : HybridMunimMetalkitSpec() {
 
   override fun getMetalCapabilities(): Promise<NativeMetalCapabilities> = unavailable("getMetalCapabilities")
 
-  /** The descriptor-driven methods: `method` is the public name. */
-  override fun invoke(method: String, args: String, data: ArrayBuffer?): Promise<String> = unavailable(method)
+  /** The descriptor-driven methods: `name` is the public name. */
+  override fun invoke(name: String, args: String, data: ArrayBuffer?): Promise<String> = unavailable(name)
 
-  override fun invokeBytes(method: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer> =
-    unavailable(method)
+  override fun invokeBytes(name: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer> =
+    unavailable(name)
 
   override fun updateTexture(
     textureId: String,

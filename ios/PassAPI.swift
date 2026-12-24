@@ -320,7 +320,7 @@ struct PassEncoder {
       throw MetalKitError.invalidArgument("A compute pass needs at least one step.")
     }
     let resolved = try steps.map(resolve)
-    let encode: Encode = {
+    let run: Encode = {
       let descriptor = MTLComputePassDescriptor()
       descriptor.dispatchType = concurrent ? .concurrent : .serial
       if let timer, let sample = descriptor.sampleBufferAttachments[0] {
@@ -335,7 +335,7 @@ struct PassEncoder {
       for step in resolved { encode(step, into: encoder) }
       encoder.endEncoding()
     }
-    return (encode, resolved.reduce(0) { $0 + $1.repeatCount })
+    return (run, resolved.reduce(0) { $0 + $1.repeatCount })
   }
 
   private func resolve(_ spec: ComputeStepSpec) throws -> Step {

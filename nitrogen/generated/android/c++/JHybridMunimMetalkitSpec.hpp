@@ -57,8 +57,8 @@ namespace margelo::nitro::munimmetalkit {
     bool isMetalAvailable() override;
     std::shared_ptr<Promise<NativeDeviceInfo>> getDeviceInfo() override;
     std::shared_ptr<Promise<NativeMetalCapabilities>> getMetalCapabilities() override;
-    std::shared_ptr<Promise<std::string>> invoke(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override;
-    std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override;
+    std::shared_ptr<Promise<std::string>> invoke(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override;
+    std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> invokeBytes(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) override;
     std::shared_ptr<Promise<void>> updateTexture(const std::string& textureId, const std::shared_ptr<ArrayBuffer>& data, const std::optional<NativeTextureRegion>& region, const std::optional<NativeTextureTransferOptions>& options) override;
     std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readTexture(const std::string& textureId, const std::optional<NativeTextureRegion>& region, const std::optional<NativeTextureTransferOptions>& options) override;
     std::shared_ptr<Promise<void>> generateMipmaps(const std::string& textureId) override;

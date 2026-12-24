@@ -143,9 +143,9 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<std::string>> JHybridMunimMetalkitSpec::invoke(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* method */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invoke");
-    auto __result = method(_javaPart, jni::make_jstring(method), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
+  std::shared_ptr<Promise<std::string>> JHybridMunimMetalkitSpec::invoke(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* name */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invoke");
+    auto __result = method(_javaPart, jni::make_jstring(name), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
     return [&]() {
       auto __promise = Promise<std::string>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
@@ -159,9 +159,9 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> JHybridMunimMetalkitSpec::invokeBytes(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* method */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invokeBytes");
-    auto __result = method(_javaPart, jni::make_jstring(method), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
+  std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> JHybridMunimMetalkitSpec::invokeBytes(const std::string& name, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* name */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invokeBytes");
+    auto __result = method(_javaPart, jni::make_jstring(name), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
     return [&]() {
       auto __promise = Promise<std::shared_ptr<ArrayBuffer>>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {

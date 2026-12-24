@@ -60,9 +60,9 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
 
   // MARK: Descriptor-driven API (see Invoke.swift)
 
-  func invoke(method: String, args: String, data: ArrayBuffer?) throws -> Promise<String> {
+  func invoke(name: String, args: String, data: ArrayBuffer?) throws -> Promise<String> {
     let promise = Promise<String>()
-    ExtendedAPI.invoke(method: method, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
+    ExtendedAPI.invoke(method: name, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
       do {
         promise.resolve(withResult: try ExtendedAPI.encode(try result.get()))
       } catch {
@@ -72,9 +72,9 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     return promise
   }
 
-  func invokeBytes(method: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer> {
+  func invokeBytes(name: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer> {
     let promise = Promise<ArrayBuffer>()
-    ExtendedAPI.invokeBytes(method: method, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
+    ExtendedAPI.invokeBytes(method: name, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
       do {
         promise.resolve(withResult: try ArrayBuffer.copy(data: try result.get()))
       } catch {

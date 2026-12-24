@@ -144,13 +144,14 @@ export interface MunimMetalkit extends HybridObject<{
   getMetalCapabilities(): Promise<NativeMetalCapabilities>;
 
   // Descriptor-driven API: render passes, ray tracing, tensors, the 2D canvas, ... `args` is the
-  // JSON array of arguments of the public method `method`; binary arguments travel in `data` and
+  // JSON array of arguments of the public method `name`; binary arguments travel in `data` and
   // are referenced from the JSON as `{ "$data": [byteOffset, byteLength] }`. See `src/invoke.ts`.
+  // (Not called `method`: nitrogen's generated Android code uses that name for a local variable.)
   /** Resolves with the JSON of the result. */
-  invoke(method: string, args: string, data?: ArrayBuffer): Promise<string>;
+  invoke(name: string, args: string, data?: ArrayBuffer): Promise<string>;
   /** Same, for methods that return raw bytes. */
   invokeBytes(
-    method: string,
+    name: string,
     args: string,
     data?: ArrayBuffer,
   ): Promise<ArrayBuffer>;

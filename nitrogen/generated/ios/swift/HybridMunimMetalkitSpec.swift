@@ -16,8 +16,8 @@ public protocol HybridMunimMetalkitSpec_protocol: HybridObject {
   func isMetalAvailable() throws -> Bool
   func getDeviceInfo() throws -> Promise<NativeDeviceInfo>
   func getMetalCapabilities() throws -> Promise<NativeMetalCapabilities>
-  func invoke(method: String, args: String, data: ArrayBuffer?) throws -> Promise<String>
-  func invokeBytes(method: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer>
+  func invoke(name: String, args: String, data: ArrayBuffer?) throws -> Promise<String>
+  func invokeBytes(name: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer>
   func updateTexture(textureId: String, data: ArrayBuffer, region: NativeTextureRegion?, options: NativeTextureTransferOptions?) throws -> Promise<Void>
   func readTexture(textureId: String, region: NativeTextureRegion?, options: NativeTextureTransferOptions?) throws -> Promise<ArrayBuffer>
   func generateMipmaps(textureId: String) throws -> Promise<Void>

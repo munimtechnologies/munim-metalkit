@@ -45,11 +45,11 @@ abstract class HybridMunimMetalkitSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun invoke(method: String, args: String, data: ArrayBuffer?): Promise<String>
+  abstract fun invoke(name: String, args: String, data: ArrayBuffer?): Promise<String>
   
   @DoNotStrip
   @Keep
-  abstract fun invokeBytes(method: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer>
+  abstract fun invokeBytes(name: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer>
   
   @DoNotStrip
   @Keep

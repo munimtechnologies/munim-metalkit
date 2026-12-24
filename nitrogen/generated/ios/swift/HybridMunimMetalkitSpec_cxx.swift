@@ -175,9 +175,9 @@ open class HybridMunimMetalkitSpec_cxx {
   }
   
   @inline(__always)
-  public final func invoke(method: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
+  public final func invoke(name: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
     do {
-      let __result = try self.__implementation.invoke(method: String(method), args: String(args), data: { () -> ArrayBuffer? in
+      let __result = try self.__implementation.invoke(name: String(name), args: String(args), data: { () -> ArrayBuffer? in
         if bridge.has_value_std__optional_std__shared_ptr_ArrayBuffer__(data) {
           let __unwrapped = bridge.get_std__optional_std__shared_ptr_ArrayBuffer__(data)
           return ArrayBuffer(__unwrapped)
@@ -201,9 +201,9 @@ open class HybridMunimMetalkitSpec_cxx {
   }
   
   @inline(__always)
-  public final func invokeBytes(method: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ {
+  public final func invokeBytes(name: std.string, args: std.string, data: bridge.std__optional_std__shared_ptr_ArrayBuffer__) -> bridge.Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ {
     do {
-      let __result = try self.__implementation.invokeBytes(method: String(method), args: String(args), data: { () -> ArrayBuffer? in
+      let __result = try self.__implementation.invokeBytes(name: String(name), args: String(args), data: { () -> ArrayBuffer? in
         if bridge.has_value_std__optional_std__shared_ptr_ArrayBuffer__(data) {
           let __unwrapped = bridge.get_std__optional_std__shared_ptr_ArrayBuffer__(data)
           return ArrayBuffer(__unwrapped)
