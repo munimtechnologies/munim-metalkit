@@ -12,7 +12,8 @@ Pod::Spec.new do |s|
 
   s.platforms    = { :ios => "16.4", :tvos => "16.4" }
   s.source       = { :git => "https://github.com/munimtechnologies/munim-metalkit.git", :tag => "#{s.version}" }
-  s.frameworks   = "Metal", "MetalKit", "QuartzCore", "ImageIO", "UniformTypeIdentifiers"
+  s.frameworks   = "Metal", "MetalKit", "QuartzCore", "ImageIO", "UniformTypeIdentifiers",
+                   "CoreGraphics", "CoreText", "ModelIO", "MetalPerformanceShaders", "MetalPerformanceShadersGraph"
 
   s.source_files = [
     # Implementation (Swift)

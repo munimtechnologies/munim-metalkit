@@ -18,6 +18,8 @@ namespace margelo::nitro::munimmetalkit { struct NativeLoadEvent; }
 namespace margelo::nitro::munimmetalkit { struct NativeFrameStats; }
 // Forward declaration of `NativeErrorEvent` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeErrorEvent; }
+// Forward declaration of `NativeAnimationEvent` to properly resolve imports.
+namespace margelo::nitro::munimmetalkit { struct NativeAnimationEvent; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -30,6 +32,7 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 #include <functional>
 #include "NativeFrameStats.hpp"
 #include "NativeErrorEvent.hpp"
+#include "NativeAnimationEvent.hpp"
 #include "NativeScreenshot.hpp"
 #include <NitroModules/Promise.hpp>
 #include "NativeScreenshotOptions.hpp"
@@ -171,6 +174,41 @@ namespace margelo::nitro::munimmetalkit {
     inline void setPrimitiveType(const std::optional<std::string>& primitiveType) noexcept override {
       _swiftPart.setPrimitiveType(primitiveType);
     }
+    inline std::optional<std::string> getIndexBufferId() noexcept override {
+      auto __result = _swiftPart.getIndexBufferId();
+      return __result;
+    }
+    inline void setIndexBufferId(const std::optional<std::string>& indexBufferId) noexcept override {
+      _swiftPart.setIndexBufferId(indexBufferId);
+    }
+    inline std::optional<std::string> getIndexType() noexcept override {
+      auto __result = _swiftPart.getIndexType();
+      return __result;
+    }
+    inline void setIndexType(const std::optional<std::string>& indexType) noexcept override {
+      _swiftPart.setIndexType(indexType);
+    }
+    inline std::optional<double> getIndexCount() noexcept override {
+      auto __result = _swiftPart.getIndexCount();
+      return __result;
+    }
+    inline void setIndexCount(std::optional<double> indexCount) noexcept override {
+      _swiftPart.setIndexCount(indexCount);
+    }
+    inline std::optional<std::string> getCullMode() noexcept override {
+      auto __result = _swiftPart.getCullMode();
+      return __result;
+    }
+    inline void setCullMode(const std::optional<std::string>& cullMode) noexcept override {
+      _swiftPart.setCullMode(cullMode);
+    }
+    inline std::optional<std::string> getFrontFacingWinding() noexcept override {
+      auto __result = _swiftPart.getFrontFacingWinding();
+      return __result;
+    }
+    inline void setFrontFacingWinding(const std::optional<std::string>& frontFacingWinding) noexcept override {
+      _swiftPart.setFrontFacingWinding(frontFacingWinding);
+    }
     inline std::optional<std::string> getComputePipelineId() noexcept override {
       auto __result = _swiftPart.getComputePipelineId();
       return __result;
@@ -199,6 +237,13 @@ namespace margelo::nitro::munimmetalkit {
     inline void setTextures(const std::optional<std::vector<std::string>>& textures) noexcept override {
       _swiftPart.setTextures(textures);
     }
+    inline std::optional<std::vector<std::string>> getSamplers() noexcept override {
+      auto __result = _swiftPart.getSamplers();
+      return __result;
+    }
+    inline void setSamplers(const std::optional<std::vector<std::string>>& samplers) noexcept override {
+      _swiftPart.setSamplers(samplers);
+    }
     inline std::optional<std::string> getUniformBufferId() noexcept override {
       auto __result = _swiftPart.getUniformBufferId();
       return __result;
@@ -212,6 +257,27 @@ namespace margelo::nitro::munimmetalkit {
     }
     inline void setRenderScale(std::optional<double> renderScale) noexcept override {
       _swiftPart.setRenderScale(renderScale);
+    }
+    inline std::optional<std::string> getScene() noexcept override {
+      auto __result = _swiftPart.getScene();
+      return __result;
+    }
+    inline void setScene(const std::optional<std::string>& scene) noexcept override {
+      _swiftPart.setScene(scene);
+    }
+    inline std::optional<std::string> getCamera() noexcept override {
+      auto __result = _swiftPart.getCamera();
+      return __result;
+    }
+    inline void setCamera(const std::optional<std::string>& camera) noexcept override {
+      _swiftPart.setCamera(camera);
+    }
+    inline std::optional<std::string> getLighting() noexcept override {
+      auto __result = _swiftPart.getLighting();
+      return __result;
+    }
+    inline void setLighting(const std::optional<std::string>& lighting) noexcept override {
+      _swiftPart.setLighting(lighting);
     }
     inline std::optional<std::function<void(const NativeLoadEvent& /* event */)>> getOnLoad() noexcept override {
       auto __result = _swiftPart.getOnLoad();
@@ -233,6 +299,13 @@ namespace margelo::nitro::munimmetalkit {
     }
     inline void setOnError(const std::optional<std::function<void(const NativeErrorEvent& /* event */)>>& onError) noexcept override {
       _swiftPart.setOnError(onError);
+    }
+    inline std::optional<std::function<void(const NativeAnimationEvent& /* event */)>> getOnAnimationComplete() noexcept override {
+      auto __result = _swiftPart.getOnAnimationComplete();
+      return __result;
+    }
+    inline void setOnAnimationComplete(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& onAnimationComplete) noexcept override {
+      _swiftPart.setOnAnimationComplete(onAnimationComplete);
     }
 
   public:

@@ -25,6 +25,11 @@ export interface NativeErrorEvent {
   code: string;
 }
 
+export interface NativeAnimationEvent {
+  animationId: string;
+  completed: boolean;
+}
+
 export interface MetalViewProps extends HybridViewProps {
   preferredFramesPerSecond?: number;
   enableSetNeedsDisplay?: boolean;
@@ -42,6 +47,12 @@ export interface MetalViewProps extends HybridViewProps {
   vertexCount?: number;
   instanceCount?: number;
   primitiveType?: string;
+  /** Index buffer id; draws `indexCount` indices instead of `vertexCount` vertices. */
+  indexBufferId?: string;
+  indexType?: string;
+  indexCount?: number;
+  cullMode?: string;
+  frontFacingWinding?: string;
   /** Compute pipeline id dispatched every frame before the render pass. */
   computePipelineId?: string;
   /** `[width, height, depth]` threads; empty for one thread per render-target pixel. */
@@ -50,13 +61,22 @@ export interface MetalViewProps extends HybridViewProps {
   buffers?: string[];
   /** Texture ids bound at `[[texture(i)]]` in every stage. */
   textures?: string[];
+  /** Sampler ids bound at `[[sampler(i)]]` in every stage. */
+  samplers?: string[];
   /** Shared buffer snapshotted every frame (triple-buffered) and bound at `[[buffer(29)]]`. */
   uniformBufferId?: string;
   /** Fraction of the drawable size to render at; upscaled with MetalFX. */
   renderScale?: number;
+  /** JSON of the public `scene` prop, drawn when there is no `renderPipelineId`. */
+  scene?: string;
+  /** JSON of the public `camera` prop. */
+  camera?: string;
+  /** JSON of the public `lighting` prop. */
+  lighting?: string;
   onLoad?: (event: NativeLoadEvent) => void;
   onRender?: (event: NativeFrameStats) => void;
   onError?: (event: NativeErrorEvent) => void;
+  onAnimationComplete?: (event: NativeAnimationEvent) => void;
 }
 
 export interface MetalViewMethods extends HybridViewMethods {

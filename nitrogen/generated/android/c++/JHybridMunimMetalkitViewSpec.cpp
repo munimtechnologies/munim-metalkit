@@ -13,6 +13,8 @@ namespace margelo::nitro::munimmetalkit { struct NativeLoadEvent; }
 namespace margelo::nitro::munimmetalkit { struct NativeFrameStats; }
 // Forward declaration of `NativeErrorEvent` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeErrorEvent; }
+// Forward declaration of `NativeAnimationEvent` to properly resolve imports.
+namespace margelo::nitro::munimmetalkit { struct NativeAnimationEvent; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -32,6 +34,9 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 #include "NativeErrorEvent.hpp"
 #include "JFunc_void_NativeErrorEvent.hpp"
 #include "JNativeErrorEvent.hpp"
+#include "NativeAnimationEvent.hpp"
+#include "JFunc_void_NativeAnimationEvent.hpp"
+#include "JNativeAnimationEvent.hpp"
 #include "NativeScreenshot.hpp"
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/JPromise.hpp>
@@ -207,6 +212,51 @@ namespace margelo::nitro::munimmetalkit {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* primitiveType */)>("setPrimitiveType");
     method(_javaPart, primitiveType.has_value() ? jni::make_jstring(primitiveType.value()) : nullptr);
   }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getIndexBufferId() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getIndexBufferId");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setIndexBufferId(const std::optional<std::string>& indexBufferId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* indexBufferId */)>("setIndexBufferId");
+    method(_javaPart, indexBufferId.has_value() ? jni::make_jstring(indexBufferId.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getIndexType() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getIndexType");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setIndexType(const std::optional<std::string>& indexType) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* indexType */)>("setIndexType");
+    method(_javaPart, indexType.has_value() ? jni::make_jstring(indexType.value()) : nullptr);
+  }
+  std::optional<double> JHybridMunimMetalkitViewSpec::getIndexCount() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JDouble>()>("getIndexCount");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->value()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setIndexCount(std::optional<double> indexCount) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JDouble> /* indexCount */)>("setIndexCount");
+    method(_javaPart, indexCount.has_value() ? jni::JDouble::valueOf(indexCount.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getCullMode() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getCullMode");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setCullMode(const std::optional<std::string>& cullMode) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* cullMode */)>("setCullMode");
+    method(_javaPart, cullMode.has_value() ? jni::make_jstring(cullMode.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getFrontFacingWinding() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getFrontFacingWinding");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setFrontFacingWinding(const std::optional<std::string>& frontFacingWinding) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* frontFacingWinding */)>("setFrontFacingWinding");
+    method(_javaPart, frontFacingWinding.has_value() ? jni::make_jstring(frontFacingWinding.value()) : nullptr);
+  }
   std::optional<std::string> JHybridMunimMetalkitViewSpec::getComputePipelineId() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getComputePipelineId");
     auto __result = method(_javaPart);
@@ -289,6 +339,33 @@ namespace margelo::nitro::munimmetalkit {
       return __array;
     }(textures.value()) : nullptr);
   }
+  std::optional<std::vector<std::string>> JHybridMunimMetalkitViewSpec::getSamplers() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayClass<jni::JString>>()>("getSamplers");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional([&](auto&& __input) {
+      size_t __size = __input->size();
+      std::vector<std::string> __vector;
+      __vector.reserve(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        auto __element = __input->getElement(__i);
+        __vector.push_back(__element->toStdString());
+      }
+      return __vector;
+    }(__result)) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setSamplers(const std::optional<std::vector<std::string>>& samplers) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JArrayClass<jni::JString>> /* samplers */)>("setSamplers");
+    method(_javaPart, samplers.has_value() ? [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(samplers.value()) : nullptr);
+  }
   std::optional<std::string> JHybridMunimMetalkitViewSpec::getUniformBufferId() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getUniformBufferId");
     auto __result = method(_javaPart);
@@ -306,6 +383,33 @@ namespace margelo::nitro::munimmetalkit {
   void JHybridMunimMetalkitViewSpec::setRenderScale(std::optional<double> renderScale) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JDouble> /* renderScale */)>("setRenderScale");
     method(_javaPart, renderScale.has_value() ? jni::JDouble::valueOf(renderScale.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getScene() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getScene");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setScene(const std::optional<std::string>& scene) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* scene */)>("setScene");
+    method(_javaPart, scene.has_value() ? jni::make_jstring(scene.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getCamera() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getCamera");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setCamera(const std::optional<std::string>& camera) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* camera */)>("setCamera");
+    method(_javaPart, camera.has_value() ? jni::make_jstring(camera.value()) : nullptr);
+  }
+  std::optional<std::string> JHybridMunimMetalkitViewSpec::getLighting() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getLighting");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toStdString()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setLighting(const std::optional<std::string>& lighting) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* lighting */)>("setLighting");
+    method(_javaPart, lighting.has_value() ? jni::make_jstring(lighting.value()) : nullptr);
   }
   std::optional<std::function<void(const NativeLoadEvent& /* event */)>> JHybridMunimMetalkitViewSpec::getOnLoad() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JFunc_void_NativeLoadEvent::javaobject>()>("getOnLoad_cxx");
@@ -357,6 +461,23 @@ namespace margelo::nitro::munimmetalkit {
   void JHybridMunimMetalkitViewSpec::setOnError(const std::optional<std::function<void(const NativeErrorEvent& /* event */)>>& onError) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void_NativeErrorEvent::javaobject> /* onError */)>("setOnError_cxx");
     method(_javaPart, onError.has_value() ? JFunc_void_NativeErrorEvent_cxx::fromCpp(onError.value()) : nullptr);
+  }
+  std::optional<std::function<void(const NativeAnimationEvent& /* event */)>> JHybridMunimMetalkitViewSpec::getOnAnimationComplete() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JFunc_void_NativeAnimationEvent::javaobject>()>("getOnAnimationComplete_cxx");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional([&]() -> std::function<void(const NativeAnimationEvent& /* event */)> {
+      if (__result->isInstanceOf(JFunc_void_NativeAnimationEvent_cxx::javaClassStatic())) [[likely]] {
+        auto downcast = jni::static_ref_cast<JFunc_void_NativeAnimationEvent_cxx::javaobject>(__result);
+        return downcast->cthis()->getFunction();
+      } else {
+        auto __resultRef = jni::make_global(__result);
+        return JNICallable<JFunc_void_NativeAnimationEvent, void(NativeAnimationEvent)>(std::move(__resultRef));
+      }
+    }()) : std::nullopt;
+  }
+  void JHybridMunimMetalkitViewSpec::setOnAnimationComplete(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& onAnimationComplete) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void_NativeAnimationEvent::javaobject> /* onAnimationComplete */)>("setOnAnimationComplete_cxx");
+    method(_javaPart, onAnimationComplete.has_value() ? JFunc_void_NativeAnimationEvent_cxx::fromCpp(onAnimationComplete.value()) : nullptr);
   }
 
   // Methods

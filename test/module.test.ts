@@ -1,6 +1,13 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import MunimMetalkit from "../src/MunimMetalkitModule";
 import WebModule from "../src/MunimMetalkitModule.web";
-import { ASYNC_METHOD_NAMES } from "../src/methodNames";
+import {
+  ASYNC_METHOD_NAMES,
+  INVOKE_BYTES_METHOD_NAMES,
+  INVOKE_METHOD_NAMES,
+} from "../src/methodNames";
 
 // jest.mock calls are hoisted above the imports, so the fake HybridObject is created inside the
 // factory and read back through jest.requireMock.
@@ -9,7 +16,8 @@ jest.mock("react-native-nitro-modules", () => {
   const native = {
     isMetalAvailable: jest.fn(() => true),
     mapBuffer: jest.fn(),
-    dispatchComputeBatch: jest.fn(),
+    invoke: jest.fn(),
+    invokeBytes: jest.fn(),
     getMetalCapabilities: jest.fn(),
     updateBuffer: jest.fn(),
   };
@@ -23,7 +31,8 @@ const mockNative = jest
   .NitroModules.createHybridObject() as Record<
   | "isMetalAvailable"
   | "mapBuffer"
-  | "dispatchComputeBatch"
+  | "invoke"
+  | "invokeBytes"
   | "getMetalCapabilities"
   | "updateBuffer",
   jest.Mock
@@ -64,24 +73,115 @@ describe("MunimMetalkit module", () => {
     );
   });
 
-  it("dispatchComputeBatch maps steps and the result", async () => {
-    mockNative.dispatchComputeBatch.mockResolvedValue({
-      cpuTimeMs: 1.5,
-      dispatchCount: 11,
-    });
-    const result = await MunimMetalkit.dispatchComputeBatch([
+  it("sends descriptor-driven calls as JSON and parses the result", async () => {
+    mockNative.invoke.mockResolvedValue(
+      '{"gpuTimeMs":null,"cpuTimeMs":1.5,"dispatchCount":11}',
+    );
+    const steps = [
       { pipelineId: "a", buffers: ["x"], threads: { width: 100 } },
       { pipelineId: "b", threadgroups: { width: 2 }, repeatCount: 10 },
-    ]);
-    expect(result).toEqual({
+    ];
+    await expect(MunimMetalkit.dispatchComputeBatch(steps)).resolves.toEqual({
       gpuTimeMs: null,
       cpuTimeMs: 1.5,
       dispatchCount: 11,
     });
-    expect(mockNative.dispatchComputeBatch).toHaveBeenCalledWith([
-      expect.objectContaining({ pipelineId: "a", threads: { width: 100 } }),
-      expect.objectContaining({ pipelineId: "b", repeatCount: 10 }),
+    const [method, args, data] = mockNative.invoke.mock.calls[0];
+    expect(method).toBe("dispatchComputeBatch");
+    expect(JSON.parse(args)).toEqual([steps]);
+    expect(data).toBeUndefined();
+  });
+
+  it("maps native errors of descriptor-driven calls to error codes", async () => {
+    mockNative.invoke.mockRejectedValue(
+      new Error("[ERR_UNSUPPORTED] Ray tracing is not supported."),
+    );
+    await expect(
+      MunimMetalkit.createAccelerationStructure({ geometries: [] }),
+    ).rejects.toMatchObject({ code: "ERR_UNSUPPORTED" });
+  });
+
+  it("resolves void methods with undefined", async () => {
+    mockNative.invoke.mockResolvedValue("null");
+    await expect(
+      MunimMetalkit.setLayerOpacity("canvas", "layer", 0.5),
+    ).resolves.toBeUndefined();
+    expect(mockNative.invoke).toHaveBeenCalledWith(
+      "setLayerOpacity",
+      '["canvas","layer",0.5]',
+      undefined,
+    );
+  });
+
+  it("returns the bytes of invokeBytes methods", async () => {
+    const bytes = new ArrayBuffer(4);
+    mockNative.invokeBytes.mockResolvedValue(bytes);
+    await expect(MunimMetalkit.exportCanvas2D("c", "png")).resolves.toBe(bytes);
+  });
+
+  it("wraps the one-pass shorthands in submitPasses", async () => {
+    mockNative.invoke.mockResolvedValue("{}");
+    await MunimMetalkit.blit([{ type: "generateMipmaps", destinationId: "t" }]);
+    await MunimMetalkit.applyImageFilter(
+      { filter: "Sobel", sourceTextureId: "a", destinationTextureId: "b" },
+      { profile: true },
+    );
+    const calls = mockNative.invoke.mock.calls.map(([method, args]) => [
+      method,
+      JSON.parse(args),
     ]);
+    expect(calls).toEqual([
+      [
+        "submitPasses",
+        [
+          [
+            {
+              type: "blit",
+              operations: [{ type: "generateMipmaps", destinationId: "t" }],
+            },
+          ],
+          null,
+        ],
+      ],
+      [
+        "submitPasses",
+        [
+          [
+            {
+              type: "imageFilter",
+              filter: "Sobel",
+              sourceTextureId: "a",
+              destinationTextureId: "b",
+            },
+          ],
+          { profile: true },
+        ],
+      ],
+    ]);
+  });
+
+  it("sends an endless animation as repeatCount -1", async () => {
+    mockNative.invoke.mockResolvedValue("{}");
+    await MunimMetalkit.createAnimation({ duration: 1, repeatCount: Infinity });
+    expect(JSON.parse(mockNative.invoke.mock.calls[0][1])).toEqual([
+      { duration: 1, repeatCount: -1 },
+    ]);
+  });
+
+  it("has a Swift handler for every descriptor-driven method, and no others", () => {
+    const dir = join(__dirname, "../ios");
+    const source = readdirSync(dir)
+      .filter((name) => name.endsWith(".swift"))
+      .map((name) => readFileSync(join(dir, name), "utf8"))
+      .join("\n");
+    const names = [
+      ...source.matchAll(
+        /^ {4}"(\w+)": (?:\.(?:work|ordered|main|async)|release\(|onCanvas)/gm,
+      ),
+    ].map((match) => match[1]);
+    expect(names.sort()).toEqual(
+      [...INVOKE_METHOD_NAMES, ...INVOKE_BYTES_METHOD_NAMES].sort(),
+    );
   });
 
   it("reports the MetalFX and mesh-shader capabilities", async () => {
@@ -101,6 +201,11 @@ describe("MunimMetalkit module", () => {
       metalFXFrameInterpolation: false,
       meshShaders: true,
       nonUniformThreadgroups: true,
+      metalFXDenoisedScaling: true,
+      argumentBuffers: true,
+      gpuTimestamps: true,
+      performanceShaders: true,
+      bcTextureCompression: false,
     });
     const caps = await MunimMetalkit.getMetalCapabilities();
     expect(caps).toMatchObject({
@@ -110,6 +215,11 @@ describe("MunimMetalkit module", () => {
       meshShaders: true,
       nonUniformThreadgroups: true,
       appleGPUFamily: 9,
+      metalFXDenoisedScaling: true,
+      argumentBuffers: true,
+      gpuTimestamps: true,
+      performanceShaders: true,
+      bcTextureCompression: false,
     });
     expect(caps.unsupportedReason).toBeUndefined();
   });
@@ -121,11 +231,5 @@ describe("MunimMetalkit module", () => {
     const [, sent, offset] = mockNative.updateBuffer.mock.calls[0];
     expect(Array.from(new Float32Array(sent))).toEqual([2, 3]);
     expect(offset).toBe(8);
-  });
-
-  it("unimplemented APIs reject with ERR_NOT_IMPLEMENTED on iOS", async () => {
-    await expect(MunimMetalkit.createCanvas2D(1, 1)).rejects.toMatchObject({
-      code: "ERR_NOT_IMPLEMENTED",
-    });
   });
 });

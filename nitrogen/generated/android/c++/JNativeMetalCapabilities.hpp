@@ -62,6 +62,16 @@ namespace margelo::nitro::munimmetalkit {
       jboolean meshShaders = this->getFieldValue(fieldMeshShaders);
       static const auto fieldNonUniformThreadgroups = clazz->getField<jboolean>("nonUniformThreadgroups");
       jboolean nonUniformThreadgroups = this->getFieldValue(fieldNonUniformThreadgroups);
+      static const auto fieldMetalFXDenoisedScaling = clazz->getField<jboolean>("metalFXDenoisedScaling");
+      jboolean metalFXDenoisedScaling = this->getFieldValue(fieldMetalFXDenoisedScaling);
+      static const auto fieldArgumentBuffers = clazz->getField<jboolean>("argumentBuffers");
+      jboolean argumentBuffers = this->getFieldValue(fieldArgumentBuffers);
+      static const auto fieldGpuTimestamps = clazz->getField<jboolean>("gpuTimestamps");
+      jboolean gpuTimestamps = this->getFieldValue(fieldGpuTimestamps);
+      static const auto fieldPerformanceShaders = clazz->getField<jboolean>("performanceShaders");
+      jboolean performanceShaders = this->getFieldValue(fieldPerformanceShaders);
+      static const auto fieldBcTextureCompression = clazz->getField<jboolean>("bcTextureCompression");
+      jboolean bcTextureCompression = this->getFieldValue(fieldBcTextureCompression);
       static const auto fieldUnsupportedReason = clazz->getField<jni::JString>("unsupportedReason");
       jni::local_ref<jni::JString> unsupportedReason = this->getFieldValue(fieldUnsupportedReason);
       return NativeMetalCapabilities(
@@ -80,6 +90,11 @@ namespace margelo::nitro::munimmetalkit {
         static_cast<bool>(metalFXFrameInterpolation),
         static_cast<bool>(meshShaders),
         static_cast<bool>(nonUniformThreadgroups),
+        static_cast<bool>(metalFXDenoisedScaling),
+        static_cast<bool>(argumentBuffers),
+        static_cast<bool>(gpuTimestamps),
+        static_cast<bool>(performanceShaders),
+        static_cast<bool>(bcTextureCompression),
         unsupportedReason != nullptr ? std::make_optional(unsupportedReason->toStdString()) : std::nullopt
       );
     }
@@ -90,7 +105,7 @@ namespace margelo::nitro::munimmetalkit {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeMetalCapabilities::javaobject> fromCpp(const NativeMetalCapabilities& value) {
-      using JSignature = JNativeMetalCapabilities(jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JDouble>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jni::alias_ref<jni::JString>);
+      using JSignature = JNativeMetalCapabilities(jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JDouble>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jni::alias_ref<jni::JString>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -110,6 +125,11 @@ namespace margelo::nitro::munimmetalkit {
         value.metalFXFrameInterpolation,
         value.meshShaders,
         value.nonUniformThreadgroups,
+        value.metalFXDenoisedScaling,
+        value.argumentBuffers,
+        value.gpuTimestamps,
+        value.performanceShaders,
+        value.bcTextureCompression,
         value.unsupportedReason.has_value() ? jni::make_jstring(value.unsupportedReason.value()) : nullptr
       );
     }

@@ -13,20 +13,10 @@ namespace margelo::nitro::munimmetalkit { struct NativeDeviceInfo; }
 namespace margelo::nitro::munimmetalkit { struct NativeSize; }
 // Forward declaration of `NativeMetalCapabilities` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeMetalCapabilities; }
-// Forward declaration of `NativeTexture` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTexture; }
 // Forward declaration of `NativeBuffer` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeBuffer; }
-// Forward declaration of `NativeComputePipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputePipelineState; }
 // Forward declaration of `NativeComputeDispatchResult` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeComputeDispatchResult; }
-// Forward declaration of `NativeComputeBatchResult` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeBatchResult; }
-// Forward declaration of `NativeRenderPipelineState` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineState; }
-// Forward declaration of `NativeColorAttachmentInfo` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachmentInfo; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativePerformanceInfo` to properly resolve imports.
@@ -35,26 +25,14 @@ namespace margelo::nitro::munimmetalkit { struct NativePerformanceInfo; }
 namespace margelo::nitro::munimmetalkit { struct NativeFrameStats; }
 // Forward declaration of `NativeResourceCounts` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeResourceCounts; }
-// Forward declaration of `NativeTextureDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureDescriptor; }
-// Forward declaration of `NativeTextureLoadOptions` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeTextureLoadOptions; }
 // Forward declaration of `NativeTextureRegion` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureRegion; }
 // Forward declaration of `NativeTextureTransferOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeTextureTransferOptions; }
-// Forward declaration of `NativeBufferDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeBufferDescriptor; }
 // Forward declaration of `NativeThreadSize` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeThreadSize; }
 // Forward declaration of `NativeDispatchOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeDispatchOptions; }
-// Forward declaration of `NativeComputeStep` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeComputeStep; }
-// Forward declaration of `NativeRenderPipelineDescriptor` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeRenderPipelineDescriptor; }
-// Forward declaration of `NativeColorAttachment` to properly resolve imports.
-namespace margelo::nitro::munimmetalkit { struct NativeColorAttachment; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 
@@ -69,23 +47,13 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 #include "NativeMetalCapabilities.hpp"
 #include "JNativeMetalCapabilities.hpp"
 #include <optional>
-#include "NativeTexture.hpp"
-#include "JNativeTexture.hpp"
-#include <NitroModules/JUnit.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/JArrayBuffer.hpp>
+#include <NitroModules/JUnit.hpp>
 #include "NativeBuffer.hpp"
 #include "JNativeBuffer.hpp"
-#include "NativeComputePipelineState.hpp"
-#include "JNativeComputePipelineState.hpp"
 #include "NativeComputeDispatchResult.hpp"
 #include "JNativeComputeDispatchResult.hpp"
-#include "NativeComputeBatchResult.hpp"
-#include "JNativeComputeBatchResult.hpp"
-#include "NativeRenderPipelineState.hpp"
-#include "JNativeRenderPipelineState.hpp"
-#include "NativeColorAttachmentInfo.hpp"
-#include "JNativeColorAttachmentInfo.hpp"
 #include "NativeScreenshot.hpp"
 #include "JNativeScreenshot.hpp"
 #include "NativePerformanceInfo.hpp"
@@ -94,26 +62,14 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 #include "JNativeFrameStats.hpp"
 #include "NativeResourceCounts.hpp"
 #include "JNativeResourceCounts.hpp"
-#include "NativeTextureDescriptor.hpp"
-#include "JNativeTextureDescriptor.hpp"
-#include "NativeTextureLoadOptions.hpp"
-#include "JNativeTextureLoadOptions.hpp"
 #include "NativeTextureRegion.hpp"
 #include "JNativeTextureRegion.hpp"
 #include "NativeTextureTransferOptions.hpp"
 #include "JNativeTextureTransferOptions.hpp"
-#include "NativeBufferDescriptor.hpp"
-#include "JNativeBufferDescriptor.hpp"
 #include "NativeThreadSize.hpp"
 #include "JNativeThreadSize.hpp"
 #include "NativeDispatchOptions.hpp"
 #include "JNativeDispatchOptions.hpp"
-#include "NativeComputeStep.hpp"
-#include "JNativeComputeStep.hpp"
-#include "NativeRenderPipelineDescriptor.hpp"
-#include "JNativeRenderPipelineDescriptor.hpp"
-#include "NativeColorAttachment.hpp"
-#include "JNativeColorAttachment.hpp"
 #include "NativeScreenshotOptions.hpp"
 #include "JNativeScreenshotOptions.hpp"
 
@@ -187,14 +143,14 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<NativeTexture>> JHybridMunimMetalkitSpec::createTexture(const NativeTextureDescriptor& descriptor) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeTextureDescriptor> /* descriptor */)>("createTexture");
-    auto __result = method(_javaPart, JNativeTextureDescriptor::fromCpp(descriptor));
+  std::shared_ptr<Promise<std::string>> JHybridMunimMetalkitSpec::invoke(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* method */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invoke");
+    auto __result = method(_javaPart, jni::make_jstring(method), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
     return [&]() {
-      auto __promise = Promise<NativeTexture>::create();
+      auto __promise = Promise<std::string>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeTexture>(__boxedResult);
-        __promise->resolve(__result->toCpp());
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);
@@ -203,30 +159,14 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<NativeTexture>> JHybridMunimMetalkitSpec::loadTextureFromURL(const std::string& url, const std::optional<NativeTextureLoadOptions>& options) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* url */, jni::alias_ref<JNativeTextureLoadOptions> /* options */)>("loadTextureFromURL");
-    auto __result = method(_javaPart, jni::make_jstring(url), options.has_value() ? JNativeTextureLoadOptions::fromCpp(options.value()) : nullptr);
+  std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> JHybridMunimMetalkitSpec::invokeBytes(const std::string& method, const std::string& args, const std::optional<std::shared_ptr<ArrayBuffer>>& data) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* method */, jni::alias_ref<jni::JString> /* args */, jni::alias_ref<JArrayBuffer::javaobject> /* data */)>("invokeBytes");
+    auto __result = method(_javaPart, jni::make_jstring(method), jni::make_jstring(args), data.has_value() ? JArrayBuffer::wrap(data.value()) : nullptr);
     return [&]() {
-      auto __promise = Promise<NativeTexture>::create();
+      auto __promise = Promise<std::shared_ptr<ArrayBuffer>>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeTexture>(__boxedResult);
-        __promise->resolve(__result->toCpp());
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
-  std::shared_ptr<Promise<NativeTexture>> JHybridMunimMetalkitSpec::loadTextureFromData(const std::shared_ptr<ArrayBuffer>& data, const std::optional<NativeTextureLoadOptions>& options) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JArrayBuffer::javaobject> /* data */, jni::alias_ref<JNativeTextureLoadOptions> /* options */)>("loadTextureFromData");
-    auto __result = method(_javaPart, JArrayBuffer::wrap(data), options.has_value() ? JNativeTextureLoadOptions::fromCpp(options.value()) : nullptr);
-    return [&]() {
-      auto __promise = Promise<NativeTexture>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeTexture>(__boxedResult);
-        __promise->resolve(__result->toCpp());
+        auto __result = jni::static_ref_cast<JArrayBuffer::javaobject>(__boxedResult);
+        __promise->resolve(__result->cthis()->getArrayBuffer());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);
@@ -288,22 +228,6 @@ namespace margelo::nitro::munimmetalkit {
       auto __promise = Promise<void>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
         __promise->resolve();
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
-  std::shared_ptr<Promise<NativeBuffer>> JHybridMunimMetalkitSpec::createBuffer(const NativeBufferDescriptor& descriptor) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeBufferDescriptor> /* descriptor */)>("createBuffer");
-    auto __result = method(_javaPart, JNativeBufferDescriptor::fromCpp(descriptor));
-    return [&]() {
-      auto __promise = Promise<NativeBuffer>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeBuffer>(__boxedResult);
-        __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);
@@ -379,22 +303,6 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<std::string>> JHybridMunimMetalkitSpec::createShaderLibrary(const std::string& source) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* source */)>("createShaderLibrary");
-    auto __result = method(_javaPart, jni::make_jstring(source));
-    return [&]() {
-      auto __promise = Promise<std::string>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
-        __promise->resolve(__result->toStdString());
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
   std::shared_ptr<Promise<std::vector<std::string>>> JHybridMunimMetalkitSpec::getShaderLibraryFunctionNames(const std::string& libraryId) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* libraryId */)>("getShaderLibraryFunctionNames");
     auto __result = method(_javaPart, jni::make_jstring(libraryId));
@@ -435,22 +343,6 @@ namespace margelo::nitro::munimmetalkit {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<NativeComputePipelineState>> JHybridMunimMetalkitSpec::createComputePipelineState(const std::string& libraryId, const std::string& functionName) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* libraryId */, jni::alias_ref<jni::JString> /* functionName */)>("createComputePipelineState");
-    auto __result = method(_javaPart, jni::make_jstring(libraryId), jni::make_jstring(functionName));
-    return [&]() {
-      auto __promise = Promise<NativeComputePipelineState>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeComputePipelineState>(__boxedResult);
-        __promise->resolve(__result->toCpp());
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
   std::shared_ptr<Promise<void>> JHybridMunimMetalkitSpec::releaseComputePipelineState(const std::string& pipelineId) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* pipelineId */)>("releaseComputePipelineState");
     auto __result = method(_javaPart, jni::make_jstring(pipelineId));
@@ -482,47 +374,6 @@ namespace margelo::nitro::munimmetalkit {
       auto __promise = Promise<NativeComputeDispatchResult>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeComputeDispatchResult>(__boxedResult);
-        __promise->resolve(__result->toCpp());
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
-  std::shared_ptr<Promise<NativeComputeBatchResult>> JHybridMunimMetalkitSpec::dispatchComputeBatch(const std::vector<NativeComputeStep>& steps) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<JNativeComputeStep>> /* steps */)>("dispatchComputeBatch");
-    auto __result = method(_javaPart, [&](auto&& __input) {
-      size_t __size = __input.size();
-      jni::local_ref<jni::JArrayClass<JNativeComputeStep>> __array = jni::JArrayClass<JNativeComputeStep>::newArray(__size);
-      for (size_t __i = 0; __i < __size; __i++) {
-        const auto& __element = __input[__i];
-        auto __elementJni = JNativeComputeStep::fromCpp(__element);
-        __array->setElement(__i, *__elementJni);
-      }
-      return __array;
-    }(steps));
-    return [&]() {
-      auto __promise = Promise<NativeComputeBatchResult>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeComputeBatchResult>(__boxedResult);
-        __promise->resolve(__result->toCpp());
-      });
-      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
-        jni::JniException __jniError(__throwable);
-        __promise->reject(std::make_exception_ptr(__jniError));
-      });
-      return __promise;
-    }();
-  }
-  std::shared_ptr<Promise<NativeRenderPipelineState>> JHybridMunimMetalkitSpec::createRenderPipelineState(const NativeRenderPipelineDescriptor& descriptor) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeRenderPipelineDescriptor> /* descriptor */)>("createRenderPipelineState");
-    auto __result = method(_javaPart, JNativeRenderPipelineDescriptor::fromCpp(descriptor));
-    return [&]() {
-      auto __promise = Promise<NativeRenderPipelineState>::create();
-      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<JNativeRenderPipelineState>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {

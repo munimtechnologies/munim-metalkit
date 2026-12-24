@@ -14,6 +14,7 @@ final class HybridMunimMetalkitView: HybridMunimMetalkitViewSpec, @unchecked Sen
 
   private var formatsDirty = false
   private var bindingsDirty = false
+  private var sceneDirty = false
 
   override init() {
     view = MainActor.assumeIsolated { MetalHostView() }
@@ -123,6 +124,42 @@ final class HybridMunimMetalkitView: HybridMunimMetalkitViewSpec, @unchecked Sen
     didSet { bindingsDirty = true }
   }
 
+  var indexBufferId: String? {
+    didSet { bindingsDirty = true }
+  }
+
+  var indexType: String? {
+    didSet { bindingsDirty = true }
+  }
+
+  var indexCount: Double? {
+    didSet { bindingsDirty = true }
+  }
+
+  var cullMode: String? {
+    didSet { bindingsDirty = true }
+  }
+
+  var frontFacingWinding: String? {
+    didSet { bindingsDirty = true }
+  }
+
+  var samplers: [String]? {
+    didSet { bindingsDirty = true }
+  }
+
+  var scene: String? {
+    didSet { sceneDirty = true }
+  }
+
+  var camera: String? {
+    didSet { sceneDirty = true }
+  }
+
+  var lighting: String? {
+    didSet { sceneDirty = true }
+  }
+
   var renderScale: Double? {
     didSet {
       let scale = renderScale ?? 1
@@ -151,6 +188,17 @@ final class HybridMunimMetalkitView: HybridMunimMetalkitViewSpec, @unchecked Sen
     }
   }
 
+  var onAnimationComplete: ((_ event: NativeAnimationEvent) -> Void)? {
+    didSet {
+      let callback = onAnimationComplete
+      onMain { view in
+        view.onAnimationComplete = callback.map { callback in
+          { callback(NativeAnimationEvent(animationId: $0, completed: $1)) }
+        }
+      }
+    }
+  }
+
   func afterUpdate() {
     if formatsDirty {
       formatsDirty = false
@@ -174,8 +222,19 @@ final class HybridMunimMetalkitView: HybridMunimMetalkitViewSpec, @unchecked Sen
         uniformBufferId: uniformBufferId,
         vertexCount: vertexCount,
         instanceCount: instanceCount,
-        primitiveType: primitiveType)
+        primitiveType: primitiveType,
+        samplers: samplers ?? [],
+        indexBufferId: indexBufferId,
+        indexType: indexType,
+        indexCount: indexCount,
+        cullMode: cullMode,
+        frontFacingWinding: frontFacingWinding)
       onMain { $0.applyBindings(spec) }
+    }
+    if sceneDirty {
+      sceneDirty = false
+      let (scene, camera, lighting) = (scene, camera, lighting)
+      onMain { $0.applyScene(scene: scene, camera: camera, lighting: lighting) }
     }
   }
 

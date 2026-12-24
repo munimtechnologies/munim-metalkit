@@ -54,3 +54,22 @@ vertex FullscreenOut munim_fullscreen_vertex(uint vid [[vertex_id]]) {
   return out;
 }
 `;
+
+/**
+ * Vertex layout of the meshes `loadMeshFromURL` and `loadMeshFromData` return, and of the meshes a
+ * scene can draw: 32 bytes, bound at `[[buffer(0)]]` by a draw call's `meshId`.
+ *
+ * ```metal
+ * vertex VOut mesh_vertex(uint vid [[vertex_id]],
+ *                         const device MunimMeshVertex *vertices [[buffer(0)]]) { ... }
+ * ```
+ */
+export const MESH_VERTEX_MSL = `struct MunimMeshVertex {
+  packed_float3 position;
+  packed_float3 normal;
+  packed_float2 uv;
+};
+`;
+
+/** Size in bytes of `MunimMeshVertex`. */
+export const MESH_VERTEX_BYTE_LENGTH = 32;

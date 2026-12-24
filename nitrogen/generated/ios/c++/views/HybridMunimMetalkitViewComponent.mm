@@ -176,6 +176,36 @@ using namespace margelo::nitro::munimmetalkit::views;
           : !newViewProps.primitiveType.hasSameValue(oldViewProps->primitiveType)) {
       swiftPart.setPrimitiveType(newViewProps.primitiveType.get());
     }
+    // indexBufferId: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.indexBufferId.isProvided()
+          : !newViewProps.indexBufferId.hasSameValue(oldViewProps->indexBufferId)) {
+      swiftPart.setIndexBufferId(newViewProps.indexBufferId.get());
+    }
+    // indexType: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.indexType.isProvided()
+          : !newViewProps.indexType.hasSameValue(oldViewProps->indexType)) {
+      swiftPart.setIndexType(newViewProps.indexType.get());
+    }
+    // indexCount: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.indexCount.isProvided()
+          : !newViewProps.indexCount.hasSameValue(oldViewProps->indexCount)) {
+      swiftPart.setIndexCount(newViewProps.indexCount.get());
+    }
+    // cullMode: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.cullMode.isProvided()
+          : !newViewProps.cullMode.hasSameValue(oldViewProps->cullMode)) {
+      swiftPart.setCullMode(newViewProps.cullMode.get());
+    }
+    // frontFacingWinding: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.frontFacingWinding.isProvided()
+          : !newViewProps.frontFacingWinding.hasSameValue(oldViewProps->frontFacingWinding)) {
+      swiftPart.setFrontFacingWinding(newViewProps.frontFacingWinding.get());
+    }
     // computePipelineId: optional
     if (oldViewProps == nullptr
           ? newViewProps.computePipelineId.isProvided()
@@ -200,6 +230,12 @@ using namespace margelo::nitro::munimmetalkit::views;
           : !newViewProps.textures.hasSameValue(oldViewProps->textures)) {
       swiftPart.setTextures(newViewProps.textures.get());
     }
+    // samplers: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.samplers.isProvided()
+          : !newViewProps.samplers.hasSameValue(oldViewProps->samplers)) {
+      swiftPart.setSamplers(newViewProps.samplers.get());
+    }
     // uniformBufferId: optional
     if (oldViewProps == nullptr
           ? newViewProps.uniformBufferId.isProvided()
@@ -211,6 +247,24 @@ using namespace margelo::nitro::munimmetalkit::views;
           ? newViewProps.renderScale.isProvided()
           : !newViewProps.renderScale.hasSameValue(oldViewProps->renderScale)) {
       swiftPart.setRenderScale(newViewProps.renderScale.get());
+    }
+    // scene: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.scene.isProvided()
+          : !newViewProps.scene.hasSameValue(oldViewProps->scene)) {
+      swiftPart.setScene(newViewProps.scene.get());
+    }
+    // camera: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.camera.isProvided()
+          : !newViewProps.camera.hasSameValue(oldViewProps->camera)) {
+      swiftPart.setCamera(newViewProps.camera.get());
+    }
+    // lighting: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.lighting.isProvided()
+          : !newViewProps.lighting.hasSameValue(oldViewProps->lighting)) {
+      swiftPart.setLighting(newViewProps.lighting.get());
     }
     // onLoad: optional
     if (oldViewProps == nullptr
@@ -229,6 +283,12 @@ using namespace margelo::nitro::munimmetalkit::views;
           ? newViewProps.onError.isProvided()
           : !newViewProps.onError.hasSameValue(oldViewProps->onError)) {
       swiftPart.setOnError(newViewProps.onError.get());
+    }
+    // onAnimationComplete: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.onAnimationComplete.isProvided()
+          : !newViewProps.onAnimationComplete.hasSameValue(oldViewProps->onAnimationComplete)) {
+      swiftPart.setOnAnimationComplete(newViewProps.onAnimationComplete.get());
     }
 
     // Update hybridRef if it changed

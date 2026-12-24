@@ -35,15 +35,21 @@ namespace margelo::nitro::munimmetalkit {
       jni::local_ref<jni::JDouble> x = this->getFieldValue(fieldX);
       static const auto fieldY = clazz->getField<jni::JDouble>("y");
       jni::local_ref<jni::JDouble> y = this->getFieldValue(fieldY);
+      static const auto fieldZ = clazz->getField<jni::JDouble>("z");
+      jni::local_ref<jni::JDouble> z = this->getFieldValue(fieldZ);
       static const auto fieldWidth = clazz->getField<jni::JDouble>("width");
       jni::local_ref<jni::JDouble> width = this->getFieldValue(fieldWidth);
       static const auto fieldHeight = clazz->getField<jni::JDouble>("height");
       jni::local_ref<jni::JDouble> height = this->getFieldValue(fieldHeight);
+      static const auto fieldDepth = clazz->getField<jni::JDouble>("depth");
+      jni::local_ref<jni::JDouble> depth = this->getFieldValue(fieldDepth);
       return NativeTextureRegion(
         x != nullptr ? std::make_optional(x->value()) : std::nullopt,
         y != nullptr ? std::make_optional(y->value()) : std::nullopt,
+        z != nullptr ? std::make_optional(z->value()) : std::nullopt,
         width != nullptr ? std::make_optional(width->value()) : std::nullopt,
-        height != nullptr ? std::make_optional(height->value()) : std::nullopt
+        height != nullptr ? std::make_optional(height->value()) : std::nullopt,
+        depth != nullptr ? std::make_optional(depth->value()) : std::nullopt
       );
     }
 
@@ -53,15 +59,17 @@ namespace margelo::nitro::munimmetalkit {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeTextureRegion::javaobject> fromCpp(const NativeTextureRegion& value) {
-      using JSignature = JNativeTextureRegion(jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>);
+      using JSignature = JNativeTextureRegion(jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         value.x.has_value() ? jni::JDouble::valueOf(value.x.value()) : nullptr,
         value.y.has_value() ? jni::JDouble::valueOf(value.y.value()) : nullptr,
+        value.z.has_value() ? jni::JDouble::valueOf(value.z.value()) : nullptr,
         value.width.has_value() ? jni::JDouble::valueOf(value.width.value()) : nullptr,
-        value.height.has_value() ? jni::JDouble::valueOf(value.height.value()) : nullptr
+        value.height.has_value() ? jni::JDouble::valueOf(value.height.value()) : nullptr,
+        value.depth.has_value() ? jni::JDouble::valueOf(value.depth.value()) : nullptr
       );
     }
   };

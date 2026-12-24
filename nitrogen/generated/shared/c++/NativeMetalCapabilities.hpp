@@ -55,11 +55,16 @@ namespace margelo::nitro::munimmetalkit {
     bool metalFXFrameInterpolation     SWIFT_PRIVATE;
     bool meshShaders     SWIFT_PRIVATE;
     bool nonUniformThreadgroups     SWIFT_PRIVATE;
+    bool metalFXDenoisedScaling     SWIFT_PRIVATE;
+    bool argumentBuffers     SWIFT_PRIVATE;
+    bool gpuTimestamps     SWIFT_PRIVATE;
+    bool performanceShaders     SWIFT_PRIVATE;
+    bool bcTextureCompression     SWIFT_PRIVATE;
     std::optional<std::string> unsupportedReason     SWIFT_PRIVATE;
 
   public:
     NativeMetalCapabilities() = default;
-    explicit NativeMetalCapabilities(std::string osVersion, bool compiledWithMetal4SDK, std::optional<double> appleGPUFamily, bool metal3, bool metal4, bool mtl4CommandQueue, bool mtl4Compiler, bool tensors, bool residencySets, bool raytracing, bool metalFXSpatial, bool metalFXTemporal, bool metalFXFrameInterpolation, bool meshShaders, bool nonUniformThreadgroups, std::optional<std::string> unsupportedReason): osVersion(osVersion), compiledWithMetal4SDK(compiledWithMetal4SDK), appleGPUFamily(appleGPUFamily), metal3(metal3), metal4(metal4), mtl4CommandQueue(mtl4CommandQueue), mtl4Compiler(mtl4Compiler), tensors(tensors), residencySets(residencySets), raytracing(raytracing), metalFXSpatial(metalFXSpatial), metalFXTemporal(metalFXTemporal), metalFXFrameInterpolation(metalFXFrameInterpolation), meshShaders(meshShaders), nonUniformThreadgroups(nonUniformThreadgroups), unsupportedReason(unsupportedReason) {}
+    explicit NativeMetalCapabilities(std::string osVersion, bool compiledWithMetal4SDK, std::optional<double> appleGPUFamily, bool metal3, bool metal4, bool mtl4CommandQueue, bool mtl4Compiler, bool tensors, bool residencySets, bool raytracing, bool metalFXSpatial, bool metalFXTemporal, bool metalFXFrameInterpolation, bool meshShaders, bool nonUniformThreadgroups, bool metalFXDenoisedScaling, bool argumentBuffers, bool gpuTimestamps, bool performanceShaders, bool bcTextureCompression, std::optional<std::string> unsupportedReason): osVersion(osVersion), compiledWithMetal4SDK(compiledWithMetal4SDK), appleGPUFamily(appleGPUFamily), metal3(metal3), metal4(metal4), mtl4CommandQueue(mtl4CommandQueue), mtl4Compiler(mtl4Compiler), tensors(tensors), residencySets(residencySets), raytracing(raytracing), metalFXSpatial(metalFXSpatial), metalFXTemporal(metalFXTemporal), metalFXFrameInterpolation(metalFXFrameInterpolation), meshShaders(meshShaders), nonUniformThreadgroups(nonUniformThreadgroups), metalFXDenoisedScaling(metalFXDenoisedScaling), argumentBuffers(argumentBuffers), gpuTimestamps(gpuTimestamps), performanceShaders(performanceShaders), bcTextureCompression(bcTextureCompression), unsupportedReason(unsupportedReason) {}
 
   public:
     friend bool operator==(const NativeMetalCapabilities& lhs, const NativeMetalCapabilities& rhs) = default;
@@ -90,6 +95,11 @@ namespace margelo::nitro {
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metalFXFrameInterpolation"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "meshShaders"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nonUniformThreadgroups"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metalFXDenoisedScaling"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "argumentBuffers"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "gpuTimestamps"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "performanceShaders"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bcTextureCompression"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "unsupportedReason")))
       );
     }
@@ -110,6 +120,11 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "metalFXFrameInterpolation"), JSIConverter<bool>::toJSI(runtime, arg.metalFXFrameInterpolation));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "meshShaders"), JSIConverter<bool>::toJSI(runtime, arg.meshShaders));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "nonUniformThreadgroups"), JSIConverter<bool>::toJSI(runtime, arg.nonUniformThreadgroups));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "metalFXDenoisedScaling"), JSIConverter<bool>::toJSI(runtime, arg.metalFXDenoisedScaling));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "argumentBuffers"), JSIConverter<bool>::toJSI(runtime, arg.argumentBuffers));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "gpuTimestamps"), JSIConverter<bool>::toJSI(runtime, arg.gpuTimestamps));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "performanceShaders"), JSIConverter<bool>::toJSI(runtime, arg.performanceShaders));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "bcTextureCompression"), JSIConverter<bool>::toJSI(runtime, arg.bcTextureCompression));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "unsupportedReason"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.unsupportedReason));
       return obj;
     }
@@ -136,6 +151,11 @@ namespace margelo::nitro {
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metalFXFrameInterpolation")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "meshShaders")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nonUniformThreadgroups")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metalFXDenoisedScaling")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "argumentBuffers")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "gpuTimestamps")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "performanceShaders")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bcTextureCompression")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "unsupportedReason")))) return false;
       return true;
     }

@@ -21,14 +21,11 @@ class HybridMunimMetalkit : HybridMunimMetalkitSpec() {
 
   override fun getMetalCapabilities(): Promise<NativeMetalCapabilities> = unavailable("getMetalCapabilities")
 
-  override fun createTexture(descriptor: NativeTextureDescriptor): Promise<NativeTexture> =
-    unavailable("createTexture")
+  /** The descriptor-driven methods: `method` is the public name. */
+  override fun invoke(method: String, args: String, data: ArrayBuffer?): Promise<String> = unavailable(method)
 
-  override fun loadTextureFromURL(url: String, options: NativeTextureLoadOptions?): Promise<NativeTexture> =
-    unavailable("loadTextureFromURL")
-
-  override fun loadTextureFromData(data: ArrayBuffer, options: NativeTextureLoadOptions?): Promise<NativeTexture> =
-    unavailable("loadTextureFromData")
+  override fun invokeBytes(method: String, args: String, data: ArrayBuffer?): Promise<ArrayBuffer> =
+    unavailable(method)
 
   override fun updateTexture(
     textureId: String,
@@ -47,8 +44,6 @@ class HybridMunimMetalkit : HybridMunimMetalkitSpec() {
 
   override fun releaseTexture(textureId: String): Promise<Unit> = unavailable("releaseTexture")
 
-  override fun createBuffer(descriptor: NativeBufferDescriptor): Promise<NativeBuffer> = unavailable("createBuffer")
-
   override fun createBufferWithData(data: ArrayBuffer, options: String?): Promise<NativeBuffer> =
     unavailable("createBufferWithData")
 
@@ -61,17 +56,10 @@ class HybridMunimMetalkit : HybridMunimMetalkitSpec() {
 
   override fun releaseBuffer(bufferId: String): Promise<Unit> = unavailable("releaseBuffer")
 
-  override fun createShaderLibrary(source: String): Promise<String> = unavailable("createShaderLibrary")
-
   override fun getShaderLibraryFunctionNames(libraryId: String): Promise<Array<String>> =
     unavailable("getShaderLibraryFunctionNames")
 
   override fun releaseShaderLibrary(libraryId: String): Promise<Unit> = unavailable("releaseShaderLibrary")
-
-  override fun createComputePipelineState(
-    libraryId: String,
-    functionName: String
-  ): Promise<NativeComputePipelineState> = unavailable("createComputePipelineState")
 
   override fun releaseComputePipelineState(pipelineId: String): Promise<Unit> =
     unavailable("releaseComputePipelineState")
@@ -82,13 +70,6 @@ class HybridMunimMetalkit : HybridMunimMetalkitSpec() {
     threadgroups: NativeThreadSize,
     options: NativeDispatchOptions?
   ): Promise<NativeComputeDispatchResult> = unavailable("dispatchCompute")
-
-  override fun dispatchComputeBatch(steps: Array<NativeComputeStep>): Promise<NativeComputeBatchResult> =
-    unavailable("dispatchComputeBatch")
-
-  override fun createRenderPipelineState(
-    descriptor: NativeRenderPipelineDescriptor
-  ): Promise<NativeRenderPipelineState> = unavailable("createRenderPipelineState")
 
   override fun releaseRenderPipelineState(pipelineId: String): Promise<Unit> =
     unavailable("releaseRenderPipelineState")

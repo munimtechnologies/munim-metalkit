@@ -9,6 +9,9 @@ import type { HybridObject } from "react-native-nitro-modules";
  * modes, ...) are plain strings here so that unknown values reach native code and are rejected
  * with `ERR_INVALID_ARGUMENT`, as before, instead of failing JSI conversion.
  *
+ * Flat, hot calls have typed methods. Everything that takes a nested descriptor goes through
+ * `invoke`, whose JSON native code decodes into typed records with the same error codes.
+ *
  * Every input field is optional because native code applies the documented defaults.
  * Rejections carry their error code as a `[ERR_...]` message prefix, which the TypeScript
  * wrapper turns into `error.code`.
@@ -52,45 +55,21 @@ export interface NativeMetalCapabilities {
   metalFXFrameInterpolation: boolean;
   meshShaders: boolean;
   nonUniformThreadgroups: boolean;
+  metalFXDenoisedScaling: boolean;
+  argumentBuffers: boolean;
+  gpuTimestamps: boolean;
+  performanceShaders: boolean;
+  bcTextureCompression: boolean;
   unsupportedReason?: string;
-}
-
-export interface NativeTextureDescriptor {
-  width?: number;
-  height?: number;
-  pixelFormat?: string;
-  /** Normalised to a list by the wrapper. */
-  usage?: string[];
-  mipmapLevelCount?: number;
-  sampleCount?: number;
-  arrayLength?: number;
-  depth?: number;
-  storageMode?: string;
-}
-
-export interface NativeTexture {
-  id: string;
-  width: number;
-  height: number;
-  pixelFormat: string;
-  mipmapLevelCount: number;
-  sampleCount: number;
-  arrayLength: number;
-  depth: number;
-  storageMode: string;
-}
-
-export interface NativeTextureLoadOptions {
-  srgb?: boolean;
-  storageMode?: string;
-  generateMipmaps?: boolean;
 }
 
 export interface NativeTextureRegion {
   x?: number;
   y?: number;
+  z?: number;
   width?: number;
   height?: number;
+  depth?: number;
 }
 
 export interface NativeTextureTransferOptions {
@@ -99,22 +78,10 @@ export interface NativeTextureTransferOptions {
   slice?: number;
 }
 
-export interface NativeBufferDescriptor {
-  length?: number;
-  options?: string;
-}
-
 export interface NativeBuffer {
   id: string;
   length: number;
   storageMode: string;
-}
-
-export interface NativeComputePipelineState {
-  id: string;
-  functionName: string;
-  threadExecutionWidth: number;
-  maxTotalThreadsPerThreadgroup: number;
 }
 
 export interface NativeDispatchOptions {
@@ -127,63 +94,6 @@ export interface NativeComputeDispatchResult {
   cpuTimeMs: number;
   threadgroups: NativeSize;
   threadsPerThreadgroup: NativeSize;
-}
-
-export interface NativeComputeStep {
-  pipelineId: string;
-  buffers?: string[];
-  textures?: string[];
-  threadgroups?: NativeThreadSize;
-  threads?: NativeThreadSize;
-  threadsPerThreadgroup?: NativeThreadSize;
-  repeatCount?: number;
-}
-
-export interface NativeComputeBatchResult {
-  gpuTimeMs?: number;
-  cpuTimeMs: number;
-  dispatchCount: number;
-}
-
-export interface NativeColorAttachment {
-  pixelFormat?: string;
-  isBlendingEnabled?: boolean;
-  rgbBlendOperation?: string;
-  alphaBlendOperation?: string;
-  sourceRGBBlendFactor?: string;
-  sourceAlphaBlendFactor?: string;
-  destinationRGBBlendFactor?: string;
-  destinationAlphaBlendFactor?: string;
-}
-
-export interface NativeRenderPipelineDescriptor {
-  libraryId?: string;
-  vertexFunction?: string;
-  fragmentFunction?: string;
-  colorAttachments?: NativeColorAttachment[];
-  depthAttachmentPixelFormat?: string;
-  stencilAttachmentPixelFormat?: string;
-  sampleCount?: number;
-  alphaToCoverageEnabled?: boolean;
-  alphaToOneEnabled?: boolean;
-  rasterizationEnabled?: boolean;
-}
-
-export interface NativeColorAttachmentInfo {
-  pixelFormat: string;
-  isBlendingEnabled: boolean;
-}
-
-export interface NativeRenderPipelineState {
-  id: string;
-  vertexFunction: string;
-  fragmentFunction: string;
-  colorAttachments: NativeColorAttachmentInfo[];
-  sampleCount: number;
-  rasterSampleCount: number;
-  alphaToCoverageEnabled: boolean;
-  alphaToOneEnabled: boolean;
-  rasterizationEnabled: boolean;
 }
 
 export interface NativeScreenshotOptions {
@@ -233,16 +143,19 @@ export interface MunimMetalkit extends HybridObject<{
   getDeviceInfo(): Promise<NativeDeviceInfo>;
   getMetalCapabilities(): Promise<NativeMetalCapabilities>;
 
+  // Descriptor-driven API: render passes, ray tracing, tensors, the 2D canvas, ... `args` is the
+  // JSON array of arguments of the public method `method`; binary arguments travel in `data` and
+  // are referenced from the JSON as `{ "$data": [byteOffset, byteLength] }`. See `src/invoke.ts`.
+  /** Resolves with the JSON of the result. */
+  invoke(method: string, args: string, data?: ArrayBuffer): Promise<string>;
+  /** Same, for methods that return raw bytes. */
+  invokeBytes(
+    method: string,
+    args: string,
+    data?: ArrayBuffer,
+  ): Promise<ArrayBuffer>;
+
   // Textures
-  createTexture(descriptor: NativeTextureDescriptor): Promise<NativeTexture>;
-  loadTextureFromURL(
-    url: string,
-    options?: NativeTextureLoadOptions,
-  ): Promise<NativeTexture>;
-  loadTextureFromData(
-    data: ArrayBuffer,
-    options?: NativeTextureLoadOptions,
-  ): Promise<NativeTexture>;
   updateTexture(
     textureId: string,
     data: ArrayBuffer,
@@ -258,7 +171,6 @@ export interface MunimMetalkit extends HybridObject<{
   releaseTexture(textureId: string): Promise<void>;
 
   // Buffers
-  createBuffer(descriptor: NativeBufferDescriptor): Promise<NativeBuffer>;
   createBufferWithData(
     data: ArrayBuffer,
     options?: string,
@@ -274,13 +186,8 @@ export interface MunimMetalkit extends HybridObject<{
   releaseBuffer(bufferId: string): Promise<void>;
 
   // Shaders and pipelines
-  createShaderLibrary(source: string): Promise<string>;
   getShaderLibraryFunctionNames(libraryId: string): Promise<string[]>;
   releaseShaderLibrary(libraryId: string): Promise<void>;
-  createComputePipelineState(
-    libraryId: string,
-    functionName: string,
-  ): Promise<NativeComputePipelineState>;
   releaseComputePipelineState(pipelineId: string): Promise<void>;
   dispatchCompute(
     pipelineId: string,
@@ -288,13 +195,6 @@ export interface MunimMetalkit extends HybridObject<{
     threadgroups: NativeThreadSize,
     options?: NativeDispatchOptions,
   ): Promise<NativeComputeDispatchResult>;
-  /** Encodes every step (and repeat) into one command buffer and waits once. */
-  dispatchComputeBatch(
-    steps: NativeComputeStep[],
-  ): Promise<NativeComputeBatchResult>;
-  createRenderPipelineState(
-    descriptor: NativeRenderPipelineDescriptor,
-  ): Promise<NativeRenderPipelineState>;
   releaseRenderPipelineState(pipelineId: string): Promise<void>;
 
   // View control (applies to every mounted MunimMetalkitView)

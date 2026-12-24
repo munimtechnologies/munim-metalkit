@@ -110,6 +110,36 @@ abstract class HybridMunimMetalkitViewSpec: HybridView() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var indexBufferId: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var indexType: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var indexCount: Double?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var cullMode: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var frontFacingWinding: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var computePipelineId: String?
   
   @get:DoNotStrip
@@ -134,6 +164,12 @@ abstract class HybridMunimMetalkitViewSpec: HybridView() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var samplers: Array<String>?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var uniformBufferId: String?
   
   @get:DoNotStrip
@@ -141,6 +177,24 @@ abstract class HybridMunimMetalkitViewSpec: HybridView() {
   @set:DoNotStrip
   @set:Keep
   abstract var renderScale: Double?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var scene: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var camera: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var lighting: String?
   
   abstract var onLoad: ((event: NativeLoadEvent) -> Unit)?
   
@@ -182,6 +236,20 @@ abstract class HybridMunimMetalkitViewSpec: HybridView() {
     @DoNotStrip
     set(value) {
       onError = value?.let { it }
+    }
+  
+  abstract var onAnimationComplete: ((event: NativeAnimationEvent) -> Unit)?
+  
+  private var onAnimationComplete_cxx: Func_void_NativeAnimationEvent?
+    @Keep
+    @DoNotStrip
+    get() {
+      return onAnimationComplete?.let { Func_void_NativeAnimationEvent_java(it) }
+    }
+    @Keep
+    @DoNotStrip
+    set(value) {
+      onAnimationComplete = value?.let { it }
     }
 
   // Methods

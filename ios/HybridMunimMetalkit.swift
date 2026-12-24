@@ -58,35 +58,13 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     }
   }
 
-  // MARK: Textures
+  // MARK: Descriptor-driven API (see Invoke.swift)
 
-  func createTexture(descriptor: NativeTextureDescriptor) throws -> Promise<NativeTexture> {
-    return runAsync {
-      let texture = try self.makeTexture(try TextureDescriptorRecord(descriptor))
-      return self.textureInfo(texture, id: self.textures.insert(texture, owner: self.owner))
-    }
-  }
-
-  func loadTextureFromURL(url urlString: String, options: NativeTextureLoadOptions?) throws -> Promise<NativeTexture> {
-    let loadOptions = TextureLoadOptionsRecord(options)
-    let promise = Promise<NativeTexture>()
-    Task.detached(priority: .userInitiated) {
+  func invoke(method: String, args: String, data: ArrayBuffer?) throws -> Promise<String> {
+    let promise = Promise<String>()
+    ExtendedAPI.invoke(method: method, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
       do {
-        guard let url = URL(string: urlString), url.scheme != nil else {
-          throw MetalKitError.invalidArgument("Invalid URL '\(urlString)'.")
-        }
-        let data: Data
-        if url.isFileURL {
-          data = try Data(contentsOf: url)
-        } else {
-          let (downloaded, response) = try await URLSession.shared.data(from: url)
-          if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw MetalKitError.invalidArgument("Downloading '\(urlString)' failed with HTTP \(http.statusCode).")
-          }
-          data = downloaded
-        }
-        let texture = try self.loadTexture(data: data, options: loadOptions)
-        promise.resolve(withResult: self.textureInfo(texture, id: self.textures.insert(texture, owner: self.owner)))
+        promise.resolve(withResult: try ExtendedAPI.encode(try result.get()))
       } catch {
         promise.reject(withError: MetalKitError.wrap(error))
       }
@@ -94,17 +72,19 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     return promise
   }
 
-  func loadTextureFromData(data: ArrayBuffer, options: NativeTextureLoadOptions?) throws -> Promise<NativeTexture> {
-    let bytes = data.toData(copyIfNeeded: true)
-    let loadOptions = TextureLoadOptionsRecord(options)
-    return runAsync {
-      guard !bytes.isEmpty else {
-        throw MetalKitError.invalidArgument("loadTextureFromData: data is empty.")
+  func invokeBytes(method: String, args: String, data: ArrayBuffer?) throws -> Promise<ArrayBuffer> {
+    let promise = Promise<ArrayBuffer>()
+    ExtendedAPI.invokeBytes(method: method, json: args, data: data?.toData(copyIfNeeded: true), owner: owner) { result in
+      do {
+        promise.resolve(withResult: try ArrayBuffer.copy(data: try result.get()))
+      } catch {
+        promise.reject(withError: MetalKitError.wrap(error))
       }
-      let texture = try self.loadTexture(data: bytes, options: loadOptions)
-      return self.textureInfo(texture, id: self.textures.insert(texture, owner: self.owner))
     }
+    return promise
   }
+
+  // MARK: Textures
 
   func updateTexture(
     textureId: String, data: ArrayBuffer, region: NativeTextureRegion?, options: NativeTextureTransferOptions?
@@ -113,23 +93,23 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     // the borrowed ArrayBuffer is still valid (no intermediate Data copy and no thread hop).
     if let texture = try? textures.get(textureId), texture.storageMode != .private {
       return settledNow {
-        let layout = try self.transferLayout(
-          texture, region: try TextureRegionRecord(region), options: try TextureTransferOptionsRecord(options))
-        guard data.size >= layout.byteCount else {
-          throw MetalKitError.invalidArgument(
-            "updateTexture needs \(layout.byteCount) bytes for this region but got \(data.size).")
-        }
         let transfer = try TextureTransferOptionsRecord(options)
-        texture.replace(
-          region: layout.region, mipmapLevel: transfer.mipmapLevel, slice: transfer.slice,
-          withBytes: UnsafeRawPointer(data.data), bytesPerRow: layout.bytesPerRow, bytesPerImage: layout.byteCount)
+        let layout = try TextureTransfer.layout(texture, region: try TextureRegionRecord(region), options: transfer)
+        try TextureTransfer.upload(
+          texture, from: UnsafeRawPointer(data.data), count: data.size, layout: layout, options: transfer)
       }
     }
     let bytes = data.toData(copyIfNeeded: true)
     return runAsync {
       let texture = try self.textures.get(textureId)
-      try self.uploadTexture(
-        texture, data: bytes, region: try TextureRegionRecord(region), options: try TextureTransferOptionsRecord(options))
+      let transfer = try TextureTransferOptionsRecord(options)
+      let layout = try TextureTransfer.layout(texture, region: try TextureRegionRecord(region), options: transfer)
+      try bytes.withUnsafeBytes { raw in
+        guard let base = raw.baseAddress else {
+          throw MetalKitError.invalidArgument("updateTexture: data is empty.")
+        }
+        try TextureTransfer.upload(texture, from: base, count: raw.count, layout: layout, options: transfer)
+      }
     }
   }
 
@@ -138,8 +118,12 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
   ) throws -> Promise<ArrayBuffer> {
     return runAsync {
       let texture = try self.textures.get(textureId)
-      return try self.readTexture(
-        texture, region: try TextureRegionRecord(region), options: try TextureTransferOptionsRecord(options))
+      let transfer = try TextureTransferOptionsRecord(options)
+      let layout = try TextureTransfer.layout(texture, region: try TextureRegionRecord(region), options: transfer)
+      // Read straight into the ArrayBuffer handed to JavaScript.
+      let result = ArrayBuffer.allocate(size: layout.byteCount)
+      try TextureTransfer.read(texture, into: result.data, layout: layout, options: transfer)
+      return result
     }
   }
 
@@ -149,7 +133,7 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
       guard texture.mipmapLevelCount > 1 else {
         throw MetalKitError.invalidArgument("Texture has a single mip level; create it with mipmapLevelCount > 1.")
       }
-      try self.runBlit { $0.generateMipmaps(for: texture) }
+      try GPUTransfer.runBlit { $0.generateMipmaps(for: texture) }
     }
   }
 
@@ -160,24 +144,6 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
   }
 
   // MARK: Buffers
-
-  func createBuffer(descriptor: NativeBufferDescriptor) throws -> Promise<NativeBuffer> {
-    return runAsync {
-      let device = try self.context.requireDevice()
-      let length = try intArg(descriptor.length, "length", default: 0)
-      guard length > 0 else {
-        throw MetalKitError.invalidArgument("Buffer length must be greater than 0.")
-      }
-      guard length <= device.maxBufferLength else {
-        throw MetalKitError.invalidArgument("Buffer length exceeds maxBufferLength (\(device.maxBufferLength)).")
-      }
-      let options = try MetalParsing.bufferOptions(descriptor.options)
-      guard let buffer = device.makeBuffer(length: length, options: options) else {
-        throw MetalKitError.gpu("Failed to allocate a \(length)-byte buffer.")
-      }
-      return self.bufferInfo(buffer, id: self.buffers.insert(buffer, owner: self.owner))
-    }
-  }
 
   func createBufferWithData(data: ArrayBuffer, options optionName: String?) throws -> Promise<NativeBuffer> {
     // Shared buffers: `makeBuffer(bytes:)` copies straight from the borrowed JavaScript memory,
@@ -263,23 +229,11 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
 
   func releaseBuffer(bufferId: String) throws -> Promise<Void> {
     return runAsync {
-      self.buffers.remove(bufferId)
+      self.store.releaseBuffer(bufferId)
     }
   }
 
   // MARK: Shaders and pipelines
-
-  func createShaderLibrary(source: String) throws -> Promise<String> {
-    return runAsync {
-      let device = try self.context.requireDevice()
-      do {
-        let library = try device.makeLibrary(source: source, options: nil)
-        return self.libraries.insert(library, owner: self.owner)
-      } catch {
-        throw MetalKitError.make("ERR_SHADER_COMPILATION", "Metal shader compilation failed:\n\(error.localizedDescription)")
-      }
-    }
-  }
 
   func getShaderLibraryFunctionNames(libraryId: String) throws -> Promise<[String]> {
     return runAsync {
@@ -290,27 +244,6 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
   func releaseShaderLibrary(libraryId: String) throws -> Promise<Void> {
     return runAsync {
       self.libraries.remove(libraryId)
-    }
-  }
-
-  func createComputePipelineState(libraryId: String, functionName: String) throws -> Promise<NativeComputePipelineState> {
-    return runAsync {
-      let device = try self.context.requireDevice()
-      let function = try self.function(named: functionName, in: try self.libraries.get(libraryId))
-      guard function.functionType == .kernel else {
-        throw MetalKitError.invalidArgument("'\(functionName)' is not a kernel function.")
-      }
-      let pipeline: MTLComputePipelineState
-      do {
-        pipeline = try device.makeComputePipelineState(function: function)
-      } catch {
-        throw MetalKitError.gpu("Failed to create compute pipeline: \(error.localizedDescription)")
-      }
-      return NativeComputePipelineState(
-        id: self.computePipelines.insert(pipeline, owner: self.owner),
-        functionName: functionName,
-        threadExecutionWidth: Double(pipeline.threadExecutionWidth),
-        maxTotalThreadsPerThreadgroup: Double(pipeline.maxTotalThreadsPerThreadgroup))
     }
   }
 
@@ -334,24 +267,6 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
       }
     }
     return promise
-  }
-
-  func dispatchComputeBatch(steps: [NativeComputeStep]) throws -> Promise<NativeComputeBatchResult> {
-    let promise = Promise<NativeComputeBatchResult>()
-    metalWorkQueue.async {
-      do {
-        try self.dispatchBatch(try steps.map { try ComputeStepRecord($0) }, promise: promise)
-      } catch {
-        promise.reject(withError: MetalKitError.wrap(error))
-      }
-    }
-    return promise
-  }
-
-  func createRenderPipelineState(descriptor: NativeRenderPipelineDescriptor) throws -> Promise<NativeRenderPipelineState> {
-    return runAsync {
-      return try self.makeRenderPipeline(try RenderPipelineDescriptorRecord(descriptor))
-    }
   }
 
   func releaseRenderPipelineState(pipelineId: String) throws -> Promise<Void> {
@@ -435,43 +350,6 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
 
   // MARK: - Helpers
 
-  private func function(named name: String, in library: MTLLibrary) throws -> MTLFunction {
-    guard let function = library.makeFunction(name: name) else {
-      throw MetalKitError.invalidArgument(
-        "Function '\(name)' not found in library. Available: \(library.functionNames.joined(separator: ", ")).")
-    }
-    return function
-  }
-
-  /// Runs a blit pass synchronously and surfaces GPU errors.
-  private func runBlit(_ encode: (MTLBlitCommandEncoder) -> Void) throws {
-    let queue = try context.requireQueue()
-    guard let commandBuffer = queue.makeCommandBuffer(), let blit = commandBuffer.makeBlitCommandEncoder() else {
-      throw MetalKitError.gpu("Failed to create a blit command encoder.")
-    }
-    encode(blit)
-    blit.endEncoding()
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-    if commandBuffer.status == .error {
-      throw MetalKitError.gpu("Blit failed: \(commandBuffer.error?.localizedDescription ?? "unknown error")")
-    }
-  }
-
-  private func makeStagingBuffer(length: Int, copying bytes: UnsafeRawPointer? = nil) throws -> MTLBuffer {
-    let device = try context.requireDevice()
-    let buffer: MTLBuffer? =
-      if let bytes {
-        device.makeBuffer(bytes: bytes, length: length, options: .storageModeShared)
-      } else {
-        device.makeBuffer(length: length, options: .storageModeShared)
-      }
-    guard let buffer else {
-      throw MetalKitError.gpu("Failed to allocate a \(length)-byte staging buffer.")
-    }
-    return buffer
-  }
-
   /// Copies `count` bytes into a new owning ArrayBuffer for JavaScript.
   private func arrayBuffer(copying pointer: UnsafeMutableRawPointer, count: Int) -> ArrayBuffer {
     return ArrayBuffer.copy(of: UnsafePointer(pointer.assumingMemoryBound(to: UInt8.self)), size: count)
@@ -505,8 +383,8 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     try data.withUnsafeBytes { raw in
       guard let base = raw.baseAddress else { return }
       if buffer.storageMode == .private {
-        let staging = try makeStagingBuffer(length: count, copying: base)
-        try runBlit { $0.copy(from: staging, sourceOffset: 0, to: buffer, destinationOffset: offset, size: count) }
+        let staging = try GPUTransfer.staging(length: count, copying: base)
+        try GPUTransfer.runBlit { $0.copy(from: staging, sourceOffset: 0, to: buffer, destinationOffset: offset, size: count) }
       } else {
         buffer.contents().advanced(by: offset).copyMemory(from: base, byteCount: count)
       }
@@ -515,185 +393,11 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
 
   private func readBuffer(_ buffer: MTLBuffer) throws -> ArrayBuffer {
     if buffer.storageMode == .private {
-      let staging = try makeStagingBuffer(length: buffer.length)
-      try runBlit { $0.copy(from: buffer, sourceOffset: 0, to: staging, destinationOffset: 0, size: buffer.length) }
+      let staging = try GPUTransfer.staging(length: buffer.length)
+      try GPUTransfer.runBlit { $0.copy(from: buffer, sourceOffset: 0, to: staging, destinationOffset: 0, size: buffer.length) }
       return arrayBuffer(copying: staging.contents(), count: buffer.length)
     }
     return arrayBuffer(copying: buffer.contents(), count: buffer.length)
-  }
-
-  // MARK: Textures
-
-  private func makeTexture(_ record: TextureDescriptorRecord) throws -> MTLTexture {
-    let device = try context.requireDevice()
-    guard record.width > 0, record.height > 0, record.depth > 0, record.arrayLength > 0 else {
-      throw MetalKitError.invalidArgument("Texture width, height, depth and arrayLength must be greater than 0.")
-    }
-    let format = try MetalParsing.pixelFormat(record.pixelFormat)
-    guard format != .invalid else {
-      throw MetalKitError.invalidArgument("pixelFormat must not be 'Invalid'.")
-    }
-    guard record.sampleCount >= 1, device.supportsTextureSampleCount(record.sampleCount) else {
-      throw MetalKitError.unsupported("sampleCount \(record.sampleCount) is not supported by \(device.name).")
-    }
-    let maxLevels = Int(log2(Double(max(record.width, record.height, record.depth)))) + 1
-    guard record.mipmapLevelCount >= 1, record.mipmapLevelCount <= maxLevels else {
-      throw MetalKitError.invalidArgument("mipmapLevelCount must be between 1 and \(maxLevels) for this size.")
-    }
-
-    let descriptor = MTLTextureDescriptor()
-    descriptor.pixelFormat = format
-    descriptor.width = record.width
-    descriptor.height = record.height
-    descriptor.depth = record.depth
-    descriptor.arrayLength = record.arrayLength
-    descriptor.mipmapLevelCount = record.mipmapLevelCount
-    descriptor.sampleCount = record.sampleCount
-    if record.depth > 1 {
-      descriptor.textureType = .type3D
-    } else if record.sampleCount > 1 {
-      descriptor.textureType = record.arrayLength > 1 ? .type2DMultisampleArray : .type2DMultisample
-    } else {
-      descriptor.textureType = record.arrayLength > 1 ? .type2DArray : .type2D
-    }
-    descriptor.usage = try MetalParsing.textureUsage(record.usage ?? ["ShaderRead"])
-
-    // Depth/stencil and multisample textures cannot be CPU-accessible on Apple GPUs.
-    let needsPrivate = MetalParsing.isDepth(format) || record.sampleCount > 1
-    if needsPrivate {
-      if record.storageMode == "Shared" {
-        throw MetalKitError.unsupported("Depth/stencil and multisample textures must use 'Private' storage.")
-      }
-      _ = try MetalParsing.textureStorageMode(record.storageMode)
-      descriptor.storageMode = .private
-    } else {
-      // Shared by default: Apple-silicon GPUs have unified memory, so the CPU can upload/read directly.
-      descriptor.storageMode = try MetalParsing.textureStorageMode(record.storageMode)
-    }
-
-    guard let texture = device.makeTexture(descriptor: descriptor) else {
-      throw MetalKitError.gpu("Failed to create texture.")
-    }
-    return texture
-  }
-
-  private func loadTexture(data: Data, options: TextureLoadOptionsRecord) throws -> MTLTexture {
-    let device = try context.requireDevice()
-    let loader = MTKTextureLoader(device: device)
-    let storage = try MetalParsing.textureStorageMode(options.storageMode)
-    var loaderOptions: [MTKTextureLoader.Option: Any] = [
-      .SRGB: NSNumber(value: options.srgb),
-      .textureStorageMode: NSNumber(value: storage.rawValue),
-      .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue),
-    ]
-    if options.generateMipmaps {
-      loaderOptions[.allocateMipmaps] = NSNumber(value: true)
-      loaderOptions[.generateMipmaps] = NSNumber(value: true)
-    }
-    do {
-      return try loader.newTexture(data: data, options: loaderOptions)
-    } catch {
-      throw MetalKitError.invalidArgument("Could not decode image data: \(error.localizedDescription)")
-    }
-  }
-
-  private func textureInfo(_ texture: MTLTexture, id: String) -> NativeTexture {
-    return NativeTexture(
-      id: id,
-      width: Double(texture.width),
-      height: Double(texture.height),
-      pixelFormat: MetalParsing.pixelFormatName(texture.pixelFormat),
-      mipmapLevelCount: Double(texture.mipmapLevelCount),
-      sampleCount: Double(texture.sampleCount),
-      arrayLength: Double(texture.arrayLength),
-      depth: Double(texture.depth),
-      storageMode: texture.storageMode == .private ? "Private" : "Shared")
-  }
-
-  /// Validates a 2D transfer and returns the region, tightly packed row pitch and expected byte count.
-  private func transferLayout(
-    _ texture: MTLTexture, region: TextureRegionRecord, options: TextureTransferOptionsRecord
-  ) throws -> (region: MTLRegion, bytesPerRow: Int, byteCount: Int) {
-    guard texture.textureType == .type2D || texture.textureType == .type2DArray else {
-      throw MetalKitError.unsupported("Only 2D and 2D-array textures can be uploaded or read back.")
-    }
-    guard let bytesPerPixel = MetalParsing.bytesPerPixel(texture.pixelFormat) else {
-      throw MetalKitError.unsupported(
-        "Pixel format \(MetalParsing.pixelFormatName(texture.pixelFormat)) cannot be uploaded or read back.")
-    }
-    let level = options.mipmapLevel
-    guard level >= 0, level < texture.mipmapLevelCount, options.slice >= 0, options.slice < texture.arrayLength else {
-      throw MetalKitError.invalidArgument("mipmapLevel or slice is out of range.")
-    }
-    let levelWidth = max(1, texture.width >> level)
-    let levelHeight = max(1, texture.height >> level)
-    let width = region.width ?? (levelWidth - region.x)
-    let height = region.height ?? (levelHeight - region.y)
-    guard region.x >= 0, region.y >= 0, width > 0, height > 0,
-      region.x + width <= levelWidth, region.y + height <= levelHeight
-    else {
-      throw MetalKitError.invalidArgument(
-        "Region (\(region.x), \(region.y), \(width)x\(height)) is outside the \(levelWidth)x\(levelHeight) mip level.")
-    }
-    let bytesPerRow = options.bytesPerRow ?? width * bytesPerPixel
-    guard bytesPerRow >= width * bytesPerPixel, bytesPerRow % bytesPerPixel == 0 else {
-      throw MetalKitError.invalidArgument("bytesPerRow must be >= width * \(bytesPerPixel) and a multiple of \(bytesPerPixel).")
-    }
-    let mtlRegion = MTLRegion(
-      origin: MTLOrigin(x: region.x, y: region.y, z: 0), size: MTLSize(width: width, height: height, depth: 1))
-    return (mtlRegion, bytesPerRow, bytesPerRow * height)
-  }
-
-  private func uploadTexture(
-    _ texture: MTLTexture, data: Data, region: TextureRegionRecord, options: TextureTransferOptionsRecord
-  ) throws {
-    let layout = try transferLayout(texture, region: region, options: options)
-    guard data.count >= layout.byteCount else {
-      throw MetalKitError.invalidArgument(
-        "updateTexture needs \(layout.byteCount) bytes for this region but got \(data.count).")
-    }
-    try data.withUnsafeBytes { raw in
-      guard let base = raw.baseAddress else {
-        throw MetalKitError.invalidArgument("updateTexture: data is empty.")
-      }
-      if texture.storageMode == .private {
-        let staging = try makeStagingBuffer(length: layout.byteCount, copying: base)
-        try runBlit {
-          $0.copy(
-            from: staging, sourceOffset: 0, sourceBytesPerRow: layout.bytesPerRow,
-            sourceBytesPerImage: layout.byteCount, sourceSize: layout.region.size,
-            to: texture, destinationSlice: options.slice, destinationLevel: options.mipmapLevel,
-            destinationOrigin: layout.region.origin)
-        }
-      } else {
-        texture.replace(
-          region: layout.region, mipmapLevel: options.mipmapLevel, slice: options.slice,
-          withBytes: base, bytesPerRow: layout.bytesPerRow, bytesPerImage: layout.byteCount)
-      }
-    }
-  }
-
-  private func readTexture(
-    _ texture: MTLTexture, region: TextureRegionRecord, options: TextureTransferOptionsRecord
-  ) throws -> ArrayBuffer {
-    let layout = try transferLayout(texture, region: region, options: options)
-    if texture.storageMode != .private {
-      // Read straight into the ArrayBuffer handed to JavaScript (one copy, no staging buffer).
-      let result = ArrayBuffer.allocate(size: layout.byteCount)
-      texture.getBytes(
-        result.data, bytesPerRow: layout.bytesPerRow, bytesPerImage: layout.byteCount,
-        from: layout.region, mipmapLevel: options.mipmapLevel, slice: options.slice)
-      return result
-    }
-    let staging = try makeStagingBuffer(length: layout.byteCount)
-    try runBlit {
-      $0.copy(
-        from: texture, sourceSlice: options.slice, sourceLevel: options.mipmapLevel,
-        sourceOrigin: layout.region.origin, sourceSize: layout.region.size,
-        to: staging, destinationOffset: 0, destinationBytesPerRow: layout.bytesPerRow,
-        destinationBytesPerImage: layout.byteCount)
-    }
-    return arrayBuffer(copying: staging.contents(), count: layout.byteCount)
   }
 
   // MARK: Compute
@@ -706,8 +410,7 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
   ) throws {
     let queue = try context.requireQueue()
     let pipeline = try computePipelines.get(pipelineId)
-    let boundBuffers = try bufferIds.map { try buffers.get($0) }
-    let boundTextures = try (options.textures ?? []).map { try textures.get($0) }
+    let bindings = try ResolvedBindings(BindingsRecord(buffers: bufferIds, textures: options.textures), store: store)
 
     let groups = threadgroups.mtlSize
     guard groups.width > 0, groups.height > 0, groups.depth > 0 else {
@@ -722,12 +425,7 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
       throw MetalKitError.gpu("Failed to create a compute command encoder.")
     }
     encoder.setComputePipelineState(pipeline)
-    for (index, buffer) in boundBuffers.enumerated() {
-      encoder.setBuffer(buffer, offset: 0, index: index)
-    }
-    for (index, texture) in boundTextures.enumerated() {
-      encoder.setTexture(texture, index: index)
-    }
+    bindings.bind(to: encoder)
     encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: perGroup)
     encoder.endEncoding()
 
@@ -754,86 +452,6 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
     commandBuffer.commit()
   }
 
-  private struct ResolvedComputeStep {
-    let pipeline: MTLComputePipelineState
-    let buffers: [MTLBuffer]
-    let textures: [MTLTexture]
-    let step: ComputeStepRecord
-    let group: MTLSize
-  }
-
-  /// Encodes every step (each `repeatCount` times) into one serial compute encoder in one command
-  /// buffer: one commit and one completion for the whole batch instead of a JS round trip per
-  /// dispatch. A serial encoder runs dispatches in order, so step N sees step N-1's writes.
-  private func dispatchBatch(_ steps: [ComputeStepRecord], promise: Promise<NativeComputeBatchResult>) throws {
-    guard !steps.isEmpty else {
-      throw MetalKitError.invalidArgument("dispatchComputeBatch needs at least one step.")
-    }
-    let device = try context.requireDevice()
-    let queue = try context.requireQueue()
-    // Resolve and validate everything before encoding so a bad id never leaves a half-encoded buffer.
-    let resolved = try steps.map { step -> ResolvedComputeStep in
-      let pipeline = try computePipelines.get(step.pipelineId)
-      let size = (step.threadgroups ?? step.threads ?? SizeRecord()).mtlSize
-      guard size.width > 0, size.height > 0, size.depth > 0 else {
-        throw MetalKitError.invalidArgument("threadgroups/threads dimensions must be greater than 0.")
-      }
-      let fallback =
-        step.threads != nil
-        ? defaultThreadsPerThreadgroup(pipeline, grid: size)
-        : MTLSize(width: min(pipeline.threadExecutionWidth, pipeline.maxTotalThreadsPerThreadgroup), height: 1, depth: 1)
-      let group = step.threadsPerThreadgroup?.mtlSize ?? fallback
-      try validateThreadgroup(group, pipeline: pipeline)
-      return ResolvedComputeStep(
-        pipeline: pipeline,
-        buffers: try step.buffers.map { try buffers.get($0) },
-        textures: try step.textures.map { try textures.get($0) },
-        step: step,
-        group: group)
-    }
-
-    guard let commandBuffer = queue.makeCommandBuffer(), let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      throw MetalKitError.gpu("Failed to create a compute command encoder.")
-    }
-    var dispatchCount = 0
-    for item in resolved {
-      encoder.setComputePipelineState(item.pipeline)
-      for (index, buffer) in item.buffers.enumerated() {
-        encoder.setBuffer(buffer, offset: 0, index: index)
-      }
-      for (index, texture) in item.textures.enumerated() {
-        encoder.setTexture(texture, index: index)
-      }
-      for _ in 0..<item.step.repeatCount {
-        if let groups = item.step.threadgroups {
-          encoder.dispatchThreadgroups(groups.mtlSize, threadsPerThreadgroup: item.group)
-        } else if let threads = item.step.threads {
-          encodeDispatch(encoder, device: device, grid: threads.mtlSize, threadsPerThreadgroup: item.group)
-        }
-        dispatchCount += 1
-      }
-    }
-    encoder.endEncoding()
-
-    let count = dispatchCount
-    let cpuStart = CACurrentMediaTime()
-    commandBuffer.addCompletedHandler { buffer in
-      let cpuTime = (CACurrentMediaTime() - cpuStart) * 1000
-      if buffer.status == .error {
-        promise.reject(
-          withError: MetalKitError.gpu("Compute batch failed: \(buffer.error?.localizedDescription ?? "unknown error")"))
-        return
-      }
-      let gpuTime = gpuTimeMs(of: buffer)
-      if let gpuTime {
-        PerformanceStats.shared.recordCompute(gpuTimeMs: gpuTime)
-      }
-      promise.resolve(
-        withResult: NativeComputeBatchResult(gpuTimeMs: gpuTime, cpuTimeMs: cpuTime, dispatchCount: Double(count)))
-    }
-    commandBuffer.commit()
-  }
-
   private func validateThreadgroup(_ group: MTLSize, pipeline: MTLComputePipelineState) throws {
     let threadsPerGroup = group.width * group.height * group.depth
     guard group.width > 0, group.height > 0, group.depth > 0,
@@ -842,86 +460,5 @@ final class HybridMunimMetalkit: HybridMunimMetalkitSpec, @unchecked Sendable {
       throw MetalKitError.invalidArgument(
         "threadsPerThreadgroup (\(threadsPerGroup) threads) must be between 1 and \(pipeline.maxTotalThreadsPerThreadgroup).")
     }
-  }
-
-  // MARK: Render pipelines
-
-  private func makeRenderPipeline(_ record: RenderPipelineDescriptorRecord) throws -> NativeRenderPipelineState {
-    let device = try context.requireDevice()
-    guard !record.libraryId.isEmpty, !record.vertexFunction.isEmpty else {
-      throw MetalKitError.invalidArgument("createRenderPipelineState requires libraryId and vertexFunction.")
-    }
-    let library = try libraries.get(record.libraryId)
-    let descriptor = MTLRenderPipelineDescriptor()
-    let vertex = try function(named: record.vertexFunction, in: library)
-    guard vertex.functionType == .vertex else {
-      throw MetalKitError.invalidArgument("'\(record.vertexFunction)' is not a vertex function.")
-    }
-    descriptor.vertexFunction = vertex
-    if let fragmentName = record.fragmentFunction {
-      let fragment = try function(named: fragmentName, in: library)
-      guard fragment.functionType == .fragment else {
-        throw MetalKitError.invalidArgument("'\(fragmentName)' is not a fragment function.")
-      }
-      descriptor.fragmentFunction = fragment
-    }
-
-    let attachments = record.colorAttachments ?? [ColorAttachmentRecord()]
-    guard attachments.count <= 8 else {
-      throw MetalKitError.invalidArgument("At most 8 color attachments are supported.")
-    }
-    for (index, attachment) in attachments.enumerated() {
-      guard let target = descriptor.colorAttachments[index] else { continue }
-      target.pixelFormat = try MetalParsing.pixelFormat(attachment.pixelFormat)
-      target.isBlendingEnabled = attachment.isBlendingEnabled
-      if attachment.isBlendingEnabled {
-        target.rgbBlendOperation = try MetalParsing.blendOperation(attachment.rgbBlendOperation)
-        target.alphaBlendOperation = try MetalParsing.blendOperation(attachment.alphaBlendOperation)
-        target.sourceRGBBlendFactor = try MetalParsing.blendFactor(attachment.sourceRGBBlendFactor, default: .sourceAlpha)
-        target.sourceAlphaBlendFactor = try MetalParsing.blendFactor(attachment.sourceAlphaBlendFactor, default: .one)
-        target.destinationRGBBlendFactor = try MetalParsing.blendFactor(
-          attachment.destinationRGBBlendFactor, default: .oneMinusSourceAlpha)
-        target.destinationAlphaBlendFactor = try MetalParsing.blendFactor(
-          attachment.destinationAlphaBlendFactor, default: .oneMinusSourceAlpha)
-      }
-    }
-    if let depth = record.depthAttachmentPixelFormat {
-      descriptor.depthAttachmentPixelFormat = try MetalParsing.pixelFormat(depth)
-    }
-    if let stencil = record.stencilAttachmentPixelFormat {
-      descriptor.stencilAttachmentPixelFormat = try MetalParsing.pixelFormat(stencil)
-    }
-    guard device.supportsTextureSampleCount(record.sampleCount) else {
-      throw MetalKitError.unsupported("sampleCount \(record.sampleCount) is not supported by \(device.name).")
-    }
-    descriptor.rasterSampleCount = record.sampleCount
-    descriptor.isAlphaToCoverageEnabled = record.alphaToCoverageEnabled
-    descriptor.isAlphaToOneEnabled = record.alphaToOneEnabled
-    descriptor.isRasterizationEnabled = record.rasterizationEnabled
-
-    let state: MTLRenderPipelineState
-    do {
-      state = try device.makeRenderPipelineState(descriptor: descriptor)
-    } catch {
-      throw MetalKitError.gpu("Failed to create render pipeline: \(error.localizedDescription)")
-    }
-    let entry = RenderPipelineEntry(
-      state: state,
-      colorPixelFormat: descriptor.colorAttachments[0].pixelFormat,
-      depthPixelFormat: descriptor.depthAttachmentPixelFormat,
-      stencilPixelFormat: descriptor.stencilAttachmentPixelFormat,
-      sampleCount: record.sampleCount)
-    return NativeRenderPipelineState(
-      id: renderPipelines.insert(entry, owner: owner),
-      vertexFunction: record.vertexFunction,
-      fragmentFunction: record.fragmentFunction ?? "",
-      colorAttachments: attachments.map {
-        NativeColorAttachmentInfo(pixelFormat: $0.pixelFormat, isBlendingEnabled: $0.isBlendingEnabled)
-      },
-      sampleCount: Double(record.sampleCount),
-      rasterSampleCount: Double(record.sampleCount),
-      alphaToCoverageEnabled: record.alphaToCoverageEnabled,
-      alphaToOneEnabled: record.alphaToOneEnabled,
-      rasterizationEnabled: record.rasterizationEnabled)
   }
 }

@@ -119,6 +119,31 @@ void JHybridMunimMetalkitViewStateUpdater::updateViewProps(jni::alias_ref<jni::J
     hybridView->setPrimitiveType(newProps->primitiveType.get());
   }
   if (oldProps == nullptr
+        ? newProps->indexBufferId.isProvided()
+        : !newProps->indexBufferId.hasSameValue(oldProps->indexBufferId)) {
+    hybridView->setIndexBufferId(newProps->indexBufferId.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->indexType.isProvided()
+        : !newProps->indexType.hasSameValue(oldProps->indexType)) {
+    hybridView->setIndexType(newProps->indexType.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->indexCount.isProvided()
+        : !newProps->indexCount.hasSameValue(oldProps->indexCount)) {
+    hybridView->setIndexCount(newProps->indexCount.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->cullMode.isProvided()
+        : !newProps->cullMode.hasSameValue(oldProps->cullMode)) {
+    hybridView->setCullMode(newProps->cullMode.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->frontFacingWinding.isProvided()
+        : !newProps->frontFacingWinding.hasSameValue(oldProps->frontFacingWinding)) {
+    hybridView->setFrontFacingWinding(newProps->frontFacingWinding.get());
+  }
+  if (oldProps == nullptr
         ? newProps->computePipelineId.isProvided()
         : !newProps->computePipelineId.hasSameValue(oldProps->computePipelineId)) {
     hybridView->setComputePipelineId(newProps->computePipelineId.get());
@@ -139,6 +164,11 @@ void JHybridMunimMetalkitViewStateUpdater::updateViewProps(jni::alias_ref<jni::J
     hybridView->setTextures(newProps->textures.get());
   }
   if (oldProps == nullptr
+        ? newProps->samplers.isProvided()
+        : !newProps->samplers.hasSameValue(oldProps->samplers)) {
+    hybridView->setSamplers(newProps->samplers.get());
+  }
+  if (oldProps == nullptr
         ? newProps->uniformBufferId.isProvided()
         : !newProps->uniformBufferId.hasSameValue(oldProps->uniformBufferId)) {
     hybridView->setUniformBufferId(newProps->uniformBufferId.get());
@@ -147,6 +177,21 @@ void JHybridMunimMetalkitViewStateUpdater::updateViewProps(jni::alias_ref<jni::J
         ? newProps->renderScale.isProvided()
         : !newProps->renderScale.hasSameValue(oldProps->renderScale)) {
     hybridView->setRenderScale(newProps->renderScale.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->scene.isProvided()
+        : !newProps->scene.hasSameValue(oldProps->scene)) {
+    hybridView->setScene(newProps->scene.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->camera.isProvided()
+        : !newProps->camera.hasSameValue(oldProps->camera)) {
+    hybridView->setCamera(newProps->camera.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->lighting.isProvided()
+        : !newProps->lighting.hasSameValue(oldProps->lighting)) {
+    hybridView->setLighting(newProps->lighting.get());
   }
   if (oldProps == nullptr
         ? newProps->onLoad.isProvided()
@@ -162,6 +207,11 @@ void JHybridMunimMetalkitViewStateUpdater::updateViewProps(jni::alias_ref<jni::J
         ? newProps->onError.isProvided()
         : !newProps->onError.hasSameValue(oldProps->onError)) {
     hybridView->setOnError(newProps->onError.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->onAnimationComplete.isProvided()
+        : !newProps->onAnimationComplete.hasSameValue(oldProps->onAnimationComplete)) {
+    hybridView->setOnAnimationComplete(newProps->onAnimationComplete.get());
   }
 
   // Update hybridRef if it changed

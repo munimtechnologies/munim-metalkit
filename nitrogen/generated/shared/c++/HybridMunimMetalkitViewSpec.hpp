@@ -19,6 +19,8 @@ namespace margelo::nitro::munimmetalkit { struct NativeLoadEvent; }
 namespace margelo::nitro::munimmetalkit { struct NativeFrameStats; }
 // Forward declaration of `NativeErrorEvent` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeErrorEvent; }
+// Forward declaration of `NativeAnimationEvent` to properly resolve imports.
+namespace margelo::nitro::munimmetalkit { struct NativeAnimationEvent; }
 // Forward declaration of `NativeScreenshot` to properly resolve imports.
 namespace margelo::nitro::munimmetalkit { struct NativeScreenshot; }
 // Forward declaration of `NativeScreenshotOptions` to properly resolve imports.
@@ -31,6 +33,7 @@ namespace margelo::nitro::munimmetalkit { struct NativeScreenshotOptions; }
 #include <functional>
 #include "NativeFrameStats.hpp"
 #include "NativeErrorEvent.hpp"
+#include "NativeAnimationEvent.hpp"
 #include "NativeScreenshot.hpp"
 #include <NitroModules/Promise.hpp>
 #include "NativeScreenshotOptions.hpp"
@@ -88,6 +91,16 @@ namespace margelo::nitro::munimmetalkit {
       virtual void setInstanceCount(std::optional<double> instanceCount) = 0;
       virtual std::optional<std::string> getPrimitiveType() = 0;
       virtual void setPrimitiveType(const std::optional<std::string>& primitiveType) = 0;
+      virtual std::optional<std::string> getIndexBufferId() = 0;
+      virtual void setIndexBufferId(const std::optional<std::string>& indexBufferId) = 0;
+      virtual std::optional<std::string> getIndexType() = 0;
+      virtual void setIndexType(const std::optional<std::string>& indexType) = 0;
+      virtual std::optional<double> getIndexCount() = 0;
+      virtual void setIndexCount(std::optional<double> indexCount) = 0;
+      virtual std::optional<std::string> getCullMode() = 0;
+      virtual void setCullMode(const std::optional<std::string>& cullMode) = 0;
+      virtual std::optional<std::string> getFrontFacingWinding() = 0;
+      virtual void setFrontFacingWinding(const std::optional<std::string>& frontFacingWinding) = 0;
       virtual std::optional<std::string> getComputePipelineId() = 0;
       virtual void setComputePipelineId(const std::optional<std::string>& computePipelineId) = 0;
       virtual std::optional<std::vector<double>> getComputeThreads() = 0;
@@ -96,16 +109,26 @@ namespace margelo::nitro::munimmetalkit {
       virtual void setBuffers(const std::optional<std::vector<std::string>>& buffers) = 0;
       virtual std::optional<std::vector<std::string>> getTextures() = 0;
       virtual void setTextures(const std::optional<std::vector<std::string>>& textures) = 0;
+      virtual std::optional<std::vector<std::string>> getSamplers() = 0;
+      virtual void setSamplers(const std::optional<std::vector<std::string>>& samplers) = 0;
       virtual std::optional<std::string> getUniformBufferId() = 0;
       virtual void setUniformBufferId(const std::optional<std::string>& uniformBufferId) = 0;
       virtual std::optional<double> getRenderScale() = 0;
       virtual void setRenderScale(std::optional<double> renderScale) = 0;
+      virtual std::optional<std::string> getScene() = 0;
+      virtual void setScene(const std::optional<std::string>& scene) = 0;
+      virtual std::optional<std::string> getCamera() = 0;
+      virtual void setCamera(const std::optional<std::string>& camera) = 0;
+      virtual std::optional<std::string> getLighting() = 0;
+      virtual void setLighting(const std::optional<std::string>& lighting) = 0;
       virtual std::optional<std::function<void(const NativeLoadEvent& /* event */)>> getOnLoad() = 0;
       virtual void setOnLoad(const std::optional<std::function<void(const NativeLoadEvent& /* event */)>>& onLoad) = 0;
       virtual std::optional<std::function<void(const NativeFrameStats& /* event */)>> getOnRender() = 0;
       virtual void setOnRender(const std::optional<std::function<void(const NativeFrameStats& /* event */)>>& onRender) = 0;
       virtual std::optional<std::function<void(const NativeErrorEvent& /* event */)>> getOnError() = 0;
       virtual void setOnError(const std::optional<std::function<void(const NativeErrorEvent& /* event */)>>& onError) = 0;
+      virtual std::optional<std::function<void(const NativeAnimationEvent& /* event */)>> getOnAnimationComplete() = 0;
+      virtual void setOnAnimationComplete(const std::optional<std::function<void(const NativeAnimationEvent& /* event */)>>& onAnimationComplete) = 0;
 
     public:
       // Methods

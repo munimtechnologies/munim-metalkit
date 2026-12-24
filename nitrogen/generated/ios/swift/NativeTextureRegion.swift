@@ -18,7 +18,7 @@ public extension NativeTextureRegion {
   /**
    * Create a new instance of `NativeTextureRegion`.
    */
-  init(x: Double?, y: Double?, width: Double?, height: Double?) {
+  init(x: Double?, y: Double?, z: Double?, width: Double?, height: Double?, depth: Double?) {
     self.init({ () -> bridge.std__optional_double_ in
       if let __unwrappedValue = x {
         return bridge.create_std__optional_double_(__unwrappedValue)
@@ -32,6 +32,12 @@ public extension NativeTextureRegion {
         return .init()
       }
     }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = z {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = width {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
@@ -39,6 +45,12 @@ public extension NativeTextureRegion {
       }
     }(), { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = height {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = depth {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
@@ -71,6 +83,18 @@ public extension NativeTextureRegion {
   }
   
   @inline(__always)
+  var z: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__z) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__z)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
   var width: Double? {
     return { () -> Double? in
       if bridge.has_value_std__optional_double_(self.__width) {
@@ -87,6 +111,18 @@ public extension NativeTextureRegion {
     return { () -> Double? in
       if bridge.has_value_std__optional_double_(self.__height) {
         let __unwrapped = bridge.get_std__optional_double_(self.__height)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var depth: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__depth) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__depth)
         return __unwrapped
       } else {
         return nil

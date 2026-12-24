@@ -1,9 +1,7 @@
-import ImageIO
 import Metal
 import MetalKit
 import NitroModules
 import UIKit
-import UniformTypeIdentifiers
 
 /// Keeps weak references to mounted views so module-level functions
 /// (`takeScreenshot`, `pauseRendering`, ...) can reach them.
@@ -46,6 +44,12 @@ struct ViewBindingSpec {
   var vertexCount: Double?
   var instanceCount: Double?
   var primitiveType: String?
+  var samplers: [String] = []
+  var indexBufferId: String?
+  var indexType: String?
+  var indexCount: Double?
+  var cullMode: String?
+  var frontFacingWinding: String?
 }
 
 /// Resolved Metal objects the view draws with. The view holds strong references, so releasing an
@@ -60,6 +64,12 @@ struct ViewBindings {
   var vertexCount = 3
   var instanceCount = 1
   var primitive: MTLPrimitiveType = .triangle
+  var samplers: [MTLSamplerState] = []
+  var indexBuffer: MTLBuffer?
+  var indexType: MTLIndexType = .uint32
+  var indexCount = 0
+  var cullMode: MTLCullMode = .none
+  var winding: MTLWinding = .clockwise
 
   init() {}
 
@@ -97,6 +107,27 @@ struct ViewBindings {
       throw MetalKitError.invalidArgument("vertexCount must be >= 0 and instanceCount >= 1.")
     }
     primitive = try MetalParsing.primitiveType(spec.primitiveType)
+    guard spec.samplers.count <= 16 else { throw MetalKitError.invalidArgument("At most 16 samplers can be bound.") }
+    samplers = try spec.samplers.map { try store.samplers.get($0) }
+    if let id = spec.indexBufferId {
+      let indices = try store.buffers.get(id)
+      let (type, size) = try MetalParsing.indexType(spec.indexType)
+      indexCount = try intArg(spec.indexCount, "indexCount", default: indices.length / size)
+      try checkRange(0, indexCount * size, in: indices.length, "indexCount")
+      indexBuffer = indices
+      indexType = type
+    }
+    switch spec.cullMode {
+    case nil, "None": cullMode = .none
+    case "Front": cullMode = .front
+    case "Back": cullMode = .back
+    case let other?: throw MetalKitError.invalidArgument("Unknown cullMode '\(other)'.")
+    }
+    switch spec.frontFacingWinding {
+    case nil, "Clockwise": winding = .clockwise
+    case "CounterClockwise": winding = .counterClockwise
+    case let other?: throw MetalKitError.invalidArgument("Unknown frontFacingWinding '\(other)'.")
+    }
   }
 
   var usesCustomRendering: Bool {
@@ -105,9 +136,10 @@ struct ViewBindings {
 
   /// Triangles one draw produces (for frame statistics).
   var triangleCount: Int {
+    let count = indexBuffer == nil ? vertexCount : indexCount
     switch primitive {
-    case .triangle: return (vertexCount / 3) * instanceCount
-    case .triangleStrip: return max(0, vertexCount - 2) * instanceCount
+    case .triangle: return (count / 3) * instanceCount
+    case .triangleStrip: return max(0, count - 2) * instanceCount
     default: return 0
     }
   }
@@ -127,6 +159,14 @@ final class MetalHostView: UIView {
   var onLoad: ((NativeLoadEvent) -> Void)?
   var onRender: ((NativeFrameStats) -> Void)?
   var onError: ((NativeErrorEvent) -> Void)?
+  var onAnimationComplete: ((_ animationId: String, _ completed: Bool) -> Void)?
+
+  /// Drawn by `SceneRenderer` when there is no custom render pipeline.
+  var scene: MetalScene? {
+    didSet { reportedErrors.removeAll() }
+  }
+  var camera: CameraRecord?
+  var lighting: LightingRecord?
 
   private let context = MetalContext.shared
   private var pipelineState: MTLRenderPipelineState?
@@ -290,6 +330,32 @@ final class MetalHostView: UIView {
       bindings = ViewBindings()
       bindingsFailed = true
       emitError(error)
+    }
+  }
+
+  /// Applies the `scene`, `camera` and `lighting` props (JSON). Errors go to `onError`, and the part
+  /// that failed is cleared.
+  func applyScene(scene sceneJSON: String?, camera cameraJSON: String?, lighting lightingJSON: String?) {
+    func decode<T: Decodable>(_ json: String?) throws -> T? {
+      guard let json else { return nil }
+      return try InvokeArgs(json: "[\(json)]", data: nil, owner: ObjectIdentifier(self)).next(T.self)
+    }
+    func attempt<T>(_ body: () throws -> T?) -> T? {
+      do { return try body() } catch {
+        emitError(error)
+        return nil
+      }
+    }
+    scene = attempt { try (decode(sceneJSON) as SceneRecord?).map { try MetalScene($0) } }
+    camera = attempt {
+      let camera: CameraRecord? = try decode(cameraJSON)
+      if let camera { try SceneRenderer.validate(camera) }
+      return camera
+    }
+    lighting = attempt {
+      let lighting: LightingRecord? = try decode(lightingJSON)
+      if let lighting { try SceneRenderer.validate(lighting) }
+      return lighting
     }
   }
 
@@ -524,6 +590,10 @@ final class MetalHostView: UIView {
       encoder.setVertexTexture(texture, index: index)
       encoder.setFragmentTexture(texture, index: index)
     }
+    for (index, sampler) in bindings.samplers.enumerated() {
+      encoder.setVertexSamplerState(sampler, index: index)
+      encoder.setFragmentSamplerState(sampler, index: index)
+    }
     switch uniforms {
     case .none:
       break
@@ -554,6 +624,9 @@ final class MetalHostView: UIView {
     }
     for (index, texture) in bindings.textures.enumerated() {
       encoder.setTexture(texture, index: index)
+    }
+    for (index, sampler) in bindings.samplers.enumerated() {
+      encoder.setSamplerState(sampler, index: index)
     }
     switch uniforms {
     case .none:
@@ -618,7 +691,7 @@ extension MetalHostView: MTKViewDelegate {
       } else {
         customPipeline = pipeline
       }
-    } else if !bindingsFailed {
+    } else if !bindingsFailed, scene == nil {
       builtInPipeline = ensureDefaultPipeline()
       if builtInPipeline == nil {
         failPendingCaptures(MetalKitError.gpu("The view could not build its render pipeline."))
@@ -639,6 +712,8 @@ extension MetalHostView: MTKViewDelegate {
     frame.renderScale = scaled == nil ? 1 : Float(renderScale)
     lastFrameTime = now
 
+    // Animations write into the buffers snapshotted next, so they advance with the frame.
+    AnimationDriver.shared.tickIfRunning()
     let uniforms = snapshotUniforms(device: device)
     var drawCalls = 0
     var triangles = 0
@@ -694,13 +769,35 @@ extension MetalHostView: MTKViewDelegate {
       if usesDepth, let depthTestState {
         encoder.setDepthStencilState(depthTestState)
       }
+      encoder.setCullMode(bindings.cullMode)
+      encoder.setFrontFacing(bindings.winding)
       bind(encoder, uniforms: uniforms, frame: &frame)
-      if bindings.vertexCount > 0 {
+      if let indexBuffer = bindings.indexBuffer {
+        if bindings.indexCount > 0 {
+          encoder.drawIndexedPrimitives(
+            type: bindings.primitive, indexCount: bindings.indexCount, indexType: bindings.indexType,
+            indexBuffer: indexBuffer, indexBufferOffset: 0, instanceCount: bindings.instanceCount)
+          drawCalls = 1
+          triangles = bindings.triangleCount
+        }
+      } else if bindings.vertexCount > 0 {
         encoder.drawPrimitives(
           type: bindings.primitive, vertexStart: 0, vertexCount: bindings.vertexCount,
           instanceCount: bindings.instanceCount)
         drawCalls = 1
         triangles = bindings.triangleCount
+      }
+    } else if let scene, bindings.renderPipeline == nil, !bindingsFailed {
+      encoder.label = "munim-metalkit scene pass"
+      do {
+        try SceneRenderer.shared.draw(
+          scene, camera: camera, lighting: lighting, encoder: encoder, size: renderSize,
+          color: metalView.colorPixelFormat, depthStencil: metalView.depthStencilPixelFormat,
+          sampleCount: metalView.sampleCount)
+        drawCalls = scene.meshes.reduce(0) { $0 + $1.mesh.submeshes.count }
+        triangles = scene.triangleCount
+      } catch {
+        emitErrorOnce(MetalKitError.wrap(error))
       }
     } else if let builtInPipeline {
       let aspect = renderSize.1 > 0 ? Float(renderSize.0) / Float(renderSize.1) : 1
@@ -768,23 +865,17 @@ extension MetalHostView: MTKViewDelegate {
 
     let reject: (MetalKitException) -> Void = { error in captures.forEach { $0.promise.reject(withError: error) } }
     let format = texture.pixelFormat
-    let bitmapInfo: UInt32
-    switch format {
-    case .bgra8Unorm, .bgra8Unorm_srgb:
-      bitmapInfo = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
-    case .rgba8Unorm, .rgba8Unorm_srgb:
-      bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-    default:
+    guard let bits = ImageExport.bitmap(format)?.bitsPerComponent else {
       reject(
         MetalKitError.unsupported(
-          "Screenshots support 8-bit BGRA/RGBA drawables, not \(MetalParsing.pixelFormatName(format)).")
+          "Screenshots support 8-bit BGRA/RGBA and RGBA16Float drawables, not \(MetalParsing.pixelFormatName(format)).")
       )
       return nil
     }
 
     let width = texture.width
     let height = texture.height
-    let bytesPerRow = width * 4
+    let bytesPerRow = width * bits / 2
     guard let device = context.device,
       let staging = device.makeBuffer(length: bytesPerRow * height, options: .storageModeShared),
       let blit = commandBuffer.makeBlitCommandEncoder()
@@ -809,51 +900,20 @@ extension MetalHostView: MTKViewDelegate {
         return
       }
       let data = Data(bytes: box.value.contents(), count: bytesPerRow * height)
-      guard let png = encodePNG(data, width: width, height: height, bytesPerRow: bytesPerRow, bitmapInfo: bitmapInfo)
-      else {
-        requests.forEach { $0.promise.reject(withError: MetalKitError.gpu("PNG encoding failed.")) }
-        return
-      }
-      for request in requests {
-        if request.result == "file" {
-          let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("munim-metalkit-\(UUID().uuidString).png")
-          do {
-            try png.write(to: url)
-            request.promise.resolve(
-              withResult: NativeScreenshot(
-                width: Double(width), height: Double(height), base64: nil, uri: url.absoluteString))
-          } catch {
-            request.promise.reject(
-              withError: MetalKitError.gpu("Failed to write screenshot: \(error.localizedDescription)"))
-          }
-        } else {
+      do {
+        guard
+          let image = ImageExport.image(data, width: width, height: height, bytesPerRow: bytesPerRow, format: format)
+        else { throw MetalKitError.gpu("Failed to create an image from the frame.") }
+        let png = try ImageExport.encode(image, as: .png)
+        for request in requests {
+          let shot = try ImageExport.deliver(png: png, width: width, height: height, result: request.result)
           request.promise.resolve(
             withResult: NativeScreenshot(
-              width: Double(width), height: Double(height), base64: png.base64EncodedString(), uri: nil))
+              width: Double(shot.width), height: Double(shot.height), base64: shot.base64, uri: shot.uri))
         }
+      } catch {
+        requests.forEach { $0.promise.reject(withError: MetalKitError.wrap(error)) }
       }
     }
   }
-}
-
-private func encodePNG(_ pixels: Data, width: Int, height: Int, bytesPerRow: Int, bitmapInfo: UInt32) -> Data? {
-  guard let provider = CGDataProvider(data: pixels as CFData),
-    let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
-    let image = CGImage(
-      width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bytesPerRow,
-      space: colorSpace, bitmapInfo: CGBitmapInfo(rawValue: bitmapInfo), provider: provider,
-      decode: nil, shouldInterpolate: false, intent: .defaultIntent)
-  else {
-    return nil
-  }
-  let output = NSMutableData()
-  guard let destination = CGImageDestinationCreateWithData(output, UTType.png.identifier as CFString, 1, nil) else {
-    return nil
-  }
-  CGImageDestinationAddImage(destination, image, nil)
-  guard CGImageDestinationFinalize(destination) else {
-    return nil
-  }
-  return output as Data
 }

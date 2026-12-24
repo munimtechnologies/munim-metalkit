@@ -1,5 +1,6 @@
 import Foundation
 import Metal
+import MetalPerformanceShaders
 
 /// Apple GPU families by raw value. `MTLGPUFamily(rawValue:)` keeps the newest families
 /// (Apple10 = 1010, Apple11 = 1011) usable when the module is compiled with an older SDK that has
@@ -57,6 +58,11 @@ enum MetalCapabilityProbe {
       metalFXFrameInterpolation: flag("metalFXFrameInterpolation"),
       meshShaders: flag("meshShaders"),
       nonUniformThreadgroups: flag("nonUniformThreadgroups"),
+      metalFXDenoisedScaling: flag("metalFXDenoisedScaling"),
+      argumentBuffers: flag("argumentBuffers"),
+      gpuTimestamps: flag("gpuTimestamps"),
+      performanceShaders: flag("performanceShaders"),
+      bcTextureCompression: flag("bcTextureCompression"),
       unsupportedReason: report["unsupportedReason"] as? String)
   }
 
@@ -91,11 +97,17 @@ enum MetalCapabilityProbe {
       "meshShaders": GPUFamilies.appleFamily(7).map { device.supportsFamily($0) } ?? false,
       // dispatchThreads with non-uniform threadgroups: Apple4 (A11) and newer.
       "nonUniformThreadgroups": GPUFamilies.appleFamily(4).map { device.supportsFamily($0) } ?? false,
+      "metalFXDenoisedScaling": MetalFXSupport.denoised(device),
+      "argumentBuffers": device.argumentBuffersSupport == .tier2,
+      "gpuTimestamps": device.supportsCounterSampling(.atStageBoundary)
+        && device.counterSets?.contains { $0.name == MTLCommonCounterSet.timestamp.rawValue } == true,
+      "performanceShaders": MPSSupportsMTLDevice(device),
+      "bcTextureCompression": device.supportsBCTextureCompression,
     ]
     var reasons: [String] = []
 
     #if compiler(>=6.2) && !targetEnvironment(simulator)
-    if #available(iOS 26, tvOS 26, *) {
+    if #available(iOS 26, tvOS 26, macOS 26, *) {
       let metal4 = device.supportsFamily(.metal4)
       report["metal4"] = metal4
       if metal4 {
@@ -114,7 +126,7 @@ enum MetalCapabilityProbe {
     reasons.append("munim-metalkit was compiled with an SDK older than iOS 26, so Metal 4 probes are compiled out.")
     #endif
 
-    if #available(iOS 18, tvOS 18, *) {
+    if #available(iOS 18, tvOS 18, macOS 15, *) {
       report["residencySets"] = (try? device.makeResidencySet(descriptor: MTLResidencySetDescriptor())) != nil
     }
 
@@ -135,7 +147,7 @@ enum MetalCapabilityProbe {
   #if compiler(>=6.2) && !targetEnvironment(simulator)
   /// Creates (and immediately drops) a 4-element float32 tensor. Tensor support depends on the GPU,
   /// so actually allocating one is the only reliable check.
-  @available(iOS 26, tvOS 26, *)
+  @available(iOS 26, tvOS 26, macOS 26, *)
   private static func canCreateTensor(_ device: MTLDevice) -> Bool {
     guard let extents = MTLTensorExtents([4]) else { return false }
     let descriptor = MTLTensorDescriptor()

@@ -1,28 +1,19 @@
-// Async methods of the native module that have a native implementation (keep in sync with
-// src/specs/MunimMetalkit.nitro.ts).
-const IMPLEMENTED_ASYNC_METHOD_NAMES = [
+/** Async methods with their own native method (src/specs/MunimMetalkit.nitro.ts). */
+const TYPED_METHOD_NAMES = [
   "getDeviceInfo",
   "getMetalCapabilities",
-  "createTexture",
-  "loadTextureFromURL",
-  "loadTextureFromData",
   "updateTexture",
   "readTexture",
   "generateMipmaps",
   "releaseTexture",
-  "createBuffer",
   "createBufferWithData",
   "updateBuffer",
   "getBufferContents",
   "releaseBuffer",
-  "createShaderLibrary",
   "getShaderLibraryFunctionNames",
   "releaseShaderLibrary",
-  "createComputePipelineState",
   "releaseComputePipelineState",
   "dispatchCompute",
-  "dispatchComputeBatch",
-  "createRenderPipelineState",
   "releaseRenderPipelineState",
   "startRendering",
   "stopRendering",
@@ -36,24 +27,88 @@ const IMPLEMENTED_ASYNC_METHOD_NAMES = [
   "getPerformanceInfo",
 ] as const;
 
-// Declared since 1.x without native code: they reject with ERR_NOT_IMPLEMENTED (iOS) or
-// ERR_METAL_UNAVAILABLE (Android, web).
-export const NOT_IMPLEMENTED_METHOD_NAMES = [
+/**
+ * Descriptor-driven methods: the public arguments go to the native `invoke` as they are, so each
+ * name must have a handler in the `...Handlers` tables of the Swift sources.
+ */
+export const INVOKE_METHOD_NAMES = [
+  // Resources
+  "createTexture",
+  "createTextureView",
+  "loadTextureFromURL",
+  "loadTextureFromData",
+  "exportTexture",
+  "createBuffer",
+  "createSamplerState",
+  "releaseSamplerState",
+  "createDepthStencilState",
+  "releaseDepthStencilState",
+  "createHeap",
+  "getHeapInfo",
+  "releaseHeap",
+  "createArgumentBuffer",
+  "createSharedEvent",
+  "getSharedEventValue",
+  "signalSharedEvent",
+  "waitForSharedEvent",
+  "releaseSharedEvent",
+  // Shaders and pipelines
+  "createShaderLibrary",
+  "createShaderLibraryFromData",
+  "loadShaderLibrary",
+  "getFunctionConstants",
+  "createComputePipelineState",
+  "createRenderPipelineState",
+  "createBinaryArchive",
+  "serializeBinaryArchive",
+  "releaseBinaryArchive",
+  // GPU work
+  "submitPasses",
+  "dispatchComputeBatch",
+  "createIndirectCommandBuffer",
+  "releaseIndirectCommandBuffer",
+  // Ray tracing
+  "createAccelerationStructure",
+  "refitAccelerationStructure",
+  "releaseAccelerationStructure",
+  // MetalFX
+  "createMetalFXEffect",
+  "releaseMetalFXEffect",
+  // Metal 4
+  "createTensor",
+  "updateTensor",
+  "releaseTensor",
+  "createMachineLearningPipelineState",
+  "releaseMachineLearningPipelineState",
+  "dispatchMetal4",
+  // Metal Performance Shaders
+  "getImageStatistics",
+  "getImageHistogram",
+  "multiplyMatrices",
+  "solveLinearSystem",
+  "fourierTransform",
+  // Meshes
   "createMesh",
   "loadMeshFromURL",
   "loadMeshFromData",
   "updateMesh",
   "releaseMesh",
+  // Animations
   "createAnimation",
+  "getAnimation",
   "startAnimation",
   "pauseAnimation",
   "stopAnimation",
   "setAnimationTime",
   "releaseAnimation",
+  // Scenes
   "setScene",
   "updateCamera",
   "updateLighting",
+  "renderScene",
+  // 2D canvas
   "createCanvas2D",
+  "releaseCanvas2D",
   "clearCanvas2D",
   "drawLine2D",
   "drawRectangle2D",
@@ -71,6 +126,7 @@ export const NOT_IMPLEMENTED_METHOD_NAMES = [
   "scaleCanvas2D",
   "setTransformCanvas2D",
   "createDrawingLayer",
+  "getDrawingLayers",
   "deleteDrawingLayer",
   "setActiveLayer",
   "setLayerOpacity",
@@ -83,16 +139,31 @@ export const NOT_IMPLEMENTED_METHOD_NAMES = [
   "resizeCanvas2D",
   "cropCanvas2D",
   "flipCanvas2D",
-  "exportCanvas2D",
   "importImageToCanvas2D",
   "getCanvas2DPixel",
   "setCanvas2DPixel",
-  "getCanvas2DData",
   "setCanvas2DData",
+] as const;
+
+/** Descriptor-driven methods that resolve with an ArrayBuffer. */
+export const INVOKE_BYTES_METHOD_NAMES = [
+  "readTensor",
+  "exportCanvas2D",
+  "getCanvas2DData",
+] as const;
+
+/** Shorthands for `submitPasses` with one pass, written in TypeScript. */
+const SHORTHAND_METHOD_NAMES = [
+  "renderPass",
+  "blit",
+  "applyImageFilter",
+  "applyMetalFXEffect",
 ] as const;
 
 // Every async method of the module (keep in sync with MunimMetalkitModule.ts).
 export const ASYNC_METHOD_NAMES = [
-  ...IMPLEMENTED_ASYNC_METHOD_NAMES,
-  ...NOT_IMPLEMENTED_METHOD_NAMES,
+  ...TYPED_METHOD_NAMES,
+  ...INVOKE_METHOD_NAMES,
+  ...INVOKE_BYTES_METHOD_NAMES,
+  ...SHORTHAND_METHOD_NAMES,
 ] as const;

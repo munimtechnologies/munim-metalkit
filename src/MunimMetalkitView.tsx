@@ -18,6 +18,7 @@ import type { NativeFrameStats } from "./specs/MunimMetalkit.nitro";
 import type {
   MetalViewMethods,
   MetalViewProps,
+  NativeAnimationEvent,
   NativeErrorEvent,
   NativeLoadEvent,
 } from "./specs/MunimMetalkitView.nitro";
@@ -29,15 +30,13 @@ const NativeView = getHostComponent<MetalViewProps, MetalViewMethods>(
 
 type NativeViewRef = HybridRef<MetalViewProps, MetalViewMethods>;
 
-const warned = new Set<string>();
-
-/** Drops the props `toNativeViewProps` converts and the unimplemented 1.x ones. */
+/** Drops the props `toNativeViewProps` converts. */
 function omitViewProps(
   props: Record<string, unknown>,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) {
-    if (!VIEW_PROP_NAMES.has(key) && key !== "onAnimationComplete") {
+    if (!VIEW_PROP_NAMES.has(key)) {
       result[key] = value;
     }
   }
@@ -50,38 +49,28 @@ function nullable<T>(value: T | undefined): T | null {
 
 /**
  * An MTKView. By default it renders the package's built-in shader (a rotating RGB triangle); with
- * `renderPipelineId` (and optionally `computePipelineId`) it renders the app's own shaders every
- * display-link frame without calling JavaScript. Use a ref to call `takeScreenshot()` /
+ * `renderPipelineId` (and optionally `computePipelineId`) it renders the app's own shaders, and with
+ * `scene` meshes and lights, every display-link frame without calling JavaScript. Use a ref to call `takeScreenshot()` /
  * `renderFrame()`.
  */
 const MunimMetalkitView = React.forwardRef<
   MunimMetalkitViewRef,
   MunimMetalkitViewProps
 >(function MunimMetalkitViewImpl(props, ref) {
-  const { style, scene, camera, lighting, onLoad, onRender, onError, ...rest } =
+  const { style, onLoad, onRender, onError, onAnimationComplete, ...rest } =
     props;
   // Metal props are converted (structured sizes/colors -> arrays); any other prop (testID,
   // accessibility, ...) is passed through as before.
   const forwarded = { ...omitViewProps(rest), ...toNativeViewProps(props) };
 
-  if (__DEV__) {
-    for (const [name, value] of [
-      ["scene", scene],
-      ["camera", camera],
-      ["lighting", lighting],
-    ] as const) {
-      if (value !== undefined && !warned.has(name)) {
-        warned.add(name);
-        console.warn(
-          `MunimMetalkitView: the "${name}" prop is not implemented and is ignored. See the README "What works" table.`,
-        );
-      }
-    }
-  }
-
   // Event handlers are read through a ref so the native callbacks stay stable across renders.
-  const handlers = React.useRef({ onLoad, onRender, onError });
-  handlers.current = { onLoad, onRender, onError };
+  const handlers = React.useRef({
+    onLoad,
+    onRender,
+    onError,
+    onAnimationComplete,
+  });
+  handlers.current = { onLoad, onRender, onError, onAnimationComplete };
 
   const nativeRef = React.useRef<NativeViewRef | null>(null);
   const native = React.useMemo(
@@ -110,6 +99,14 @@ const MunimMetalkitView = React.forwardRef<
       onError: callback((event: NativeErrorEvent) => {
         handlers.current.onError?.({
           nativeEvent: { error: event.error, code: event.code },
+        });
+      }),
+      onAnimationComplete: callback((event: NativeAnimationEvent) => {
+        handlers.current.onAnimationComplete?.({
+          nativeEvent: {
+            animationId: event.animationId,
+            completed: event.completed,
+          },
         });
       }),
     }),
@@ -142,6 +139,7 @@ const MunimMetalkitView = React.forwardRef<
       onLoad={native.onLoad}
       onRender={native.onRender}
       onError={native.onError}
+      onAnimationComplete={native.onAnimationComplete}
     />
   );
 });

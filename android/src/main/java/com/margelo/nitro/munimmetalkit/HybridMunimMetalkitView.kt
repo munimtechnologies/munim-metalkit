@@ -47,9 +47,19 @@ class HybridMunimMetalkitView(context: ThemedReactContext) : HybridMunimMetalkit
   override var textures: Array<String>? = null
   override var uniformBufferId: String? = null
   override var renderScale: Double? = null
+  override var indexBufferId: String? = null
+  override var indexType: String? = null
+  override var indexCount: Double? = null
+  override var cullMode: String? = null
+  override var frontFacingWinding: String? = null
+  override var samplers: Array<String>? = null
+  override var scene: String? = null
+  override var camera: String? = null
+  override var lighting: String? = null
   override var onLoad: ((event: NativeLoadEvent) -> Unit)? = null
   override var onRender: ((event: NativeFrameStats) -> Unit)? = null
   override var onError: ((event: NativeErrorEvent) -> Unit)? = null
+  override var onAnimationComplete: ((event: NativeAnimationEvent) -> Unit)? = null
 
   override fun afterUpdate() {
     super.afterUpdate()
