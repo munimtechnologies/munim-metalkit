@@ -231,11 +231,11 @@ enum RayTracing {
         throw MetalKitError.invalidArgument("instances[\(index)].transform needs 12 numbers (column-major 4x3).")
       }
       var instance = Instance()
-      instance.transformationMatrix = MTLPackedFloat4x3(
-        columns: (
-          MTLPackedFloat3Make(m[0], m[1], m[2]), MTLPackedFloat3Make(m[3], m[4], m[5]),
-          MTLPackedFloat3Make(m[6], m[7], m[8]), MTLPackedFloat3Make(m[9], m[10], m[11])
-        ))
+      // Field by field: with C++ interop the matrix has no `init(columns:)`.
+      instance.transformationMatrix.columns.0 = MTLPackedFloat3Make(m[0], m[1], m[2])
+      instance.transformationMatrix.columns.1 = MTLPackedFloat3Make(m[3], m[4], m[5])
+      instance.transformationMatrix.columns.2 = MTLPackedFloat3Make(m[6], m[7], m[8])
+      instance.transformationMatrix.columns.3 = MTLPackedFloat3Make(m[9], m[10], m[11])
       var options: MTLAccelerationStructureInstanceOptions = []
       if record.opaque ?? true { options.insert(.opaque) }
       if record.disableTriangleCulling == true { options.insert(.disableTriangleCulling) }
