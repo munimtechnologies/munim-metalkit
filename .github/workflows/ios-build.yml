@@ -78,9 +78,10 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             -quiet build
       - name: Build iOS example (Simulator SDK)
+        # Pull requests build the arm64 simulator slice; main builds arm64 and x86_64.
         working-directory: example/ios
         run: |
           xcodebuild \
@@ -90,5 +91,5 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ${{ github.event_name == 'pull_request' && 'ARCHS=arm64' || '' }} \
             -quiet build
